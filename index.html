@@ -1,0 +1,1474 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incourse Marks Entry — NU EMS Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mina:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#1f4e5f; --teal-dark:#163a47; --teal-deep:#0f4c5c;
+  --accent:#0e7490; --accent-soft:#e0f2f7;
+  --bg:#eef2f5; --card:#ffffff; --line:#e2e8f0; --line-soft:#eef2f5;
+  --ink:#1e293b; --muted:#64748b; --muted-2:#94a3b8;
+  --green:#16a34a; --green-dark:#15803d; --red:#b3261e; --red-dark:#8f1d17;
+  --amber-bg:#fef3c7; --amber-ink:#92400e;
+  --radius:14px; --shadow:0 1px 3px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.05);
+  --topbar-h:60px; --side-w:264px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Mina','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+/* ===== Top app bar ===== */
+.topbar{position:sticky;top:0;z-index:40;height:var(--topbar-h);background:linear-gradient(135deg,#163a47,#1f4e5f 55%,#256b7e);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+.hamburger{display:none;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;width:42px;height:42px;font-size:20px;line-height:1;cursor:pointer;flex:none;align-items:center;justify-content:center}
+.hamburger:hover{background:rgba(255,255,255,.24)}
+.logo{width:42px;height:42px;background:#fff;color:var(--teal);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.brand h1{font-size:16px;line-height:1.25;font-weight:700}
+.brand p{font-size:12px;opacity:.85}
+.spacer{flex:1}
+.acct-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:12.5px;color:#eaf6f9;white-space:nowrap}
+.acct-chip b{color:#fff}
+.logout{background:#fff;color:var(--teal);border:none;padding:9px 18px;border-radius:999px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.logout:hover{background:#e0f2f7}
+/* ===== Sidebar / drawer ===== */
+#sidebar{position:fixed;top:var(--topbar-h);left:0;bottom:0;width:var(--side-w);background:#fff;border-right:1px solid var(--line);z-index:60;display:flex;flex-direction:column;box-shadow:2px 0 16px rgba(15,23,42,.06)}
+body.logged-out #sidebar{display:none}
+.side-head{position:relative;padding:18px 18px 12px;border-bottom:1px solid var(--line-soft)}
+.side-title{font-size:15px;font-weight:700;color:var(--teal-deep)}
+.side-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.side-close{display:none;position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#f8fafc;color:var(--muted);font-size:15px;cursor:pointer}
+.side-info{margin:14px 14px 6px;background:#f0f9ff;border:1px solid #dbeafe;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.9}
+.si-title{font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.si-row{display:flex;justify-content:space-between;gap:10px}
+.si-row span:first-child{color:var(--muted)}
+.si-row b{color:var(--teal-deep)}
+.side-nav{display:flex;flex-direction:column;gap:4px;padding:10px 12px;overflow-y:auto}
+.side-nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;color:#334155;text-decoration:none;font-size:14.5px;cursor:pointer}
+.side-nav a .ic{font-size:17px;width:24px;text-align:center;flex:none}
+.side-nav a:hover{background:#f1f5f9;color:var(--teal-deep)}
+.side-nav a.active{background:var(--accent-soft);color:var(--teal-deep);font-weight:700}
+.side-nav a.danger{color:var(--red)}
+.side-nav a.danger:hover{background:#fef2f2}
+.side-foot{margin-top:auto;padding:14px 16px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--muted-2);line-height:1.6}
+#drawerOverlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s ease}
+#drawerOverlay.show{opacity:1;pointer-events:auto}
+/* ===== Layout ===== */
+.layout{margin-left:var(--side-w);min-height:calc(100vh - var(--topbar-h));display:flex;flex-direction:column}
+body.logged-out .layout{margin-left:0;justify-content:center}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:20px 18px 8px;flex:1}
+body.logged-out .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.logged-out .warn{display:none}
+#loginCard{width:100%;max-width:520px}
+body.logged-out #loginCard{box-shadow:0 14px 44px rgba(15,23,42,.16)}
+/* ===== Cards & forms ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px;scroll-margin-top:76px}
+.card h2{font-size:16.5px;margin-bottom:14px;color:var(--teal-deep);padding-bottom:10px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:8px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px;color:#475569}
+input,select{width:100%;padding:11px 13px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,116,144,.15)}
+input.mark-inc,input.mark-att{width:74px;text-align:center;font-weight:700;font-size:15px;padding:8px 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:none;padding:11px 24px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:14px;box-shadow:0 2px 8px rgba(31,78,95,.18);transition:background .15s ease,transform .1s ease}
+.btn:hover{background:var(--teal-dark);transform:translateY(-1px)} .btn:disabled{opacity:.5;cursor:wait;transform:none}
+.btn.green{background:var(--green)} .btn.green:hover{background:var(--green-dark)}
+.btn.red{background:var(--red)} .btn.red:hover{background:var(--red-dark)}
+.btn.gray{background:#64748b} .btn.small{padding:7px 13px;font-size:13px;margin-top:0}
+.captcha-box{display:flex;gap:10px;align-items:center;margin-top:6px}
+.captcha-box img{height:52px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+.captcha-box button{background:#e2e8f0;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:16px}
+.err{background:#fee2e2;color:#b91c1c;padding:11px 14px;border-radius:10px;font-size:14px;margin-top:12px;display:none;border-left:4px solid #dc2626}
+.okmsg{background:#dcfce7;color:#166534;padding:11px 14px;border-radius:10px;font-size:14px;margin-top:12px;display:none;border-left:4px solid var(--green)}
+.warn{background:var(--amber-bg);color:var(--amber-ink);padding:11px 14px;border-radius:10px;font-size:14px;margin-top:0;margin-bottom:18px;border-left:4px solid #d97706}
+.submitted-banner{background:#dcfce7;color:#166534;padding:12px 14px;border-radius:10px;font-size:15px;font-weight:700;margin:12px 0;border-left:4px solid var(--green)}
+.na-row{background:#f1f5f9 !important}
+.na-row td{color:var(--muted)}
+.na-row td.na-cell{text-align:center;font-weight:600}
+.details{border:1px solid #dbe3e8;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:14px;line-height:1.9;background:#f8fafc}
+.details b{color:var(--teal)}
+.details span{display:inline-block;margin-right:18px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{border:1px solid #dbe3e8;padding:9px 10px;text-align:left}
+thead th{background:var(--teal);color:#fff;font-weight:600}
+.portal-table thead th{background:var(--accent)}
+.portal-table tbody tr:nth-child(even){background:#f0f9ff}
+tbody tr:hover{background:#f8fafc}
+.portal-table tbody tr:hover{background:#e0f2f7}
+tr.submitted{opacity:.6}
+.badge{display:inline-block;background:var(--teal);color:#fff;font-size:13px;font-weight:700;padding:5px 14px;border-radius:999px;margin:4px 6px 4px 0}
+.badge.green{background:var(--green)} .badge.gray{background:#64748b}
+.status-ok{color:var(--green);font-weight:700} .status-fail{color:#dc2626;font-weight:700} .status-skip{color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.progress{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:10px;display:none}
+.progress div{height:100%;background:var(--teal);width:0%;transition:width .2s}
+.foot{text-align:center;color:var(--muted-2);font-size:12px;padding:20px}
+.center{text-align:center}
+/* ===== Mobile: side drawer ===== */
+@media(max-width:900px){
+  .hamburger{display:inline-flex}
+  .layout{margin-left:0}
+  #sidebar{top:0;transform:translateX(-105%);transition:transform .28s ease;box-shadow:8px 0 30px rgba(15,23,42,.25)}
+  #sidebar.open{transform:none}
+  .side-close{display:block}
+  .acct-chip{display:none !important}
+  .brand h1{font-size:14px}
+  .brand p{font-size:11px}
+  .logout{padding:8px 14px;font-size:13px}
+}
+@media(min-width:901px){
+  body.logged-in .foot{margin-left:var(--side-w)}
+}
+</style>
+</head>
+<body class="logged-out">
+<header class="topbar">
+  <button class="hamburger" id="menuBtn" aria-label="মেনু" title="মেনু">☰</button>
+  <div class="logo">NU</div>
+  <div class="brand"><h1>জাতীয় বিশ্ববিদ্যালয় পরীক্ষা পরিচালনা ব্যবস্থা</h1><p>Incourse Marks Entry — College User Panel</p></div>
+  <div class="spacer"></div>
+  <div class="acct-chip" id="acctBar" style="display:none"></div>
+  <button class="logout" id="logoutBtnTop" style="display:none">⎋ LOGOUT</button>
+</header>
+<div id="drawerOverlay"></div>
+<aside id="sidebar" aria-label="নেভিগেশন">
+  <div class="side-head">
+    <div class="side-title">Incourse Portal</div>
+    <div class="side-sub">NU EMS • College User Panel</div>
+    <button class="side-close" id="sideClose" aria-label="বন্ধ করুন">✕</button>
+  </div>
+  <div class="side-info" id="sideInfo"></div>
+  <nav class="side-nav">
+    <a data-target="searchCard"><span class="ic">🔍</span> একক খোঁজ</a>
+    <a data-target="listCard"><span class="ic">📋</span> ছাত্র তালিকা</a>
+    <a data-target="dlCard"><span class="ic">📥</span> ডাউনলোড ও রিপোর্ট</a>
+    <a data-target="miscCard"><span class="ic">🧩</span> SP / FF ও Practical</a>
+    <a data-target="settingsCard"><span class="ic">⚙️</span> সেটিংস</a>
+    <a class="danger" id="sideLogout"><span class="ic">⎋</span> লগআউট</a>
+  </nav>
+  <div class="side-foot">NU EMS Incourse Marks Entry<br>Data: ems-api.nu.ac.bd</div>
+</aside>
+<div class="layout">
+  <main class="wrap">
+
+  <div class="warn">⚠️ <b>সতর্কতা:</b> এটি সরাসরি NU সার্ভারে মার্কস <b>সাবমিট / বাতিল</b> করে। ভুল মার্কস সাবমিট হলে সমস্যা হবে। প্রতিটি কাজের আগে ভালোভাবে যাচাই করুন। বাতিল করলে সাবমিশন মুছে যাবে — আগে ব্যাকআপ রাখুন।</div>
+
+  <!-- LOGIN -->
+  <div class="card" id="loginCard">
+    <h2>🔐 কলেজ ইউজার লগইন</h2>
+    <div class="row">
+      <div><label>ইউজারনেম</label><input id="username" placeholder="যেমন: Md.Ershad" autocomplete="username"></div>
+      <div><label>পাসওয়ার্ড</label><input id="password" type="password" placeholder="••••••••" autocomplete="current-password"></div>
+    </div>
+    <label>সিকিউরিটি যাচাই (গণিত)</label>
+    <div class="captcha-box">
+      <img id="captchaImg" alt="captcha" src="">
+      <button type="button" id="refreshCaptcha" title="নতুন">🔄</button>
+      <input id="captchaAns" placeholder="উত্তর লিখুন" style="max-width:160px" inputmode="numeric">
+    </div>
+    <button class="btn" id="loginBtn">লগইন</button>
+    <div class="err" id="loginErr"></div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="card" id="settingsCard" style="display:none">
+    <h2>⚙️ কলেজ ও পরীক্ষার সেটিংস</h2>
+    <div class="row">
+      <div><label>কলেজ কোড</label><input id="collegeCode" value="1101" inputmode="numeric"></div>
+      <div><label>সাবজেক্ট কোড</label><input id="subjectCode" value="23" inputmode="numeric"></div>
+    </div>
+    <div class="row">
+      <div><label>পরীক্ষা কোড</label><input id="examCode" value="2204"></div>
+      <div><label>পরীক্ষার বছর</label><input id="examYear" value="2025"></div>
+    </div>
+    <div class="row">
+      <div><label>ডিগ্রি কোড</label><input id="degreeCode" value="2"></div>
+      <div><label>ডিগ্রি গ্রুপ কোড</label><input id="degreeGroupCode" value="23"></div>
+    </div>
+    <p style="font-size:13px;color:#64748b;margin-top:10px">ডিগ্রি গ্রুপ কোড সাধারণত সাবজেক্ট কোডের সমান হয়।</p>
+  </div>
+
+  <!-- SINGLE SEARCH (portal style) -->
+  <div class="card" id="searchCard" style="display:none">
+    <h2>🔍 রেজি নং দিয়ে খুঁজুন</h2>
+    <div class="row">
+      <div><label>রেজিস্ট্রেশন নম্বর</label><input id="singleRegNo" placeholder="যেমন: 21223052182" inputmode="numeric"></div>
+      <div><label>&nbsp;</label><button class="btn" id="searchOneBtn" style="margin-top:0">🔍 SEARCH</button></div>
+    </div>
+    <div class="err" id="singleErr"></div>
+  </div>
+
+  <!-- PORTAL VIEW : details + papers table -->
+  <div class="card" id="portalCard" style="display:none">
+    <h2>📝 Compulsory Subjects — Incourse Marks Entry</h2>
+    <div id="portalStatus"></div>
+    <div class="details" id="portalDetails"></div>
+    <div class="table-wrap">
+    <table class="portal-table">
+      <thead><tr><th>Paper Name</th><th>Code</th><th>Incourse + Assignment<br><span style="font-weight:400;font-size:12px">Enter Value (6 - 15)</span></th><th>Attendance<br><span style="font-weight:400;font-size:12px">Enter Value (3 - 5)</span></th></tr></thead>
+      <tbody id="portalBody"></tbody>
+    </table>
+    </div>
+    <div class="toolbar" id="portalActions"></div>
+    <div class="err" id="portalErr"></div>
+    <div class="okmsg" id="portalOk"></div>
+  </div>
+
+  <!-- LIST VIEW -->
+  <div class="card" id="listCard" style="display:none">
+    <h2>📋 ছাত্র তালিকা (সবাই)</h2>
+    <div>
+      <span class="badge" id="totalBadge">মোট: 0</span>
+      <span class="badge green" id="doneBadge" style="display:none">সাবমিটেড: 0</span>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="loadBtn">তালিকা লোড করুন</button>
+      <button class="btn green" id="submitAllBtn" style="display:none">🚀 সবার মার্কস সাবমিট করুন</button>
+    </div>
+    <div class="progress" id="progWrap"><div id="progBar"></div></div>
+    <div class="table-wrap">
+    <table id="entryTable">
+      <thead id="entryHead"></thead>
+      <tbody id="entryBody"></tbody>
+    </table>
+    </div>
+    <div class="err" id="entryErr"></div>
+    <div class="okmsg" id="entryOk"></div>
+  </div>
+
+  <!-- DOWNLOADS & REPORTS -->
+  <div class="card" id="dlCard" style="display:none">
+    <h2>📥 ডাউনলোড ও রিপোর্ট</h2>
+    <div class="toolbar">
+      <button class="btn small" id="dlMarkListBtn">📥 মার্ক লিস্ট</button>
+      <button class="btn small" id="dlStudentListBtn">📥 ছাত্র তালিকা</button>
+      <button class="btn small" id="dlBlankSheetBtn">📥 খালি মার্ক শিট</button>
+      <button class="btn small" id="dlAttSheetBtn">📥 উপস্থিতি শিট</button>
+    </div>
+    <div class="toolbar">
+      <select id="paperWiseSelect" style="max-width:260px;padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit"><option value="">— পেপার বেছে নিন —</option></select>
+      <button class="btn small" id="paperWiseBtn">👥 পেপার অনুযায়ী ছাত্র</button>
+    </div>
+    <div id="paperWiseResult" style="font-size:14px;margin-top:10px"></div>
+    <div class="err" id="dlErr"></div>
+  </div>
+
+  <!-- SP / FF / PRACTICAL (secondary) -->
+  <div class="card" id="miscCard" style="display:none">
+    <h2>🧩 SP / FF ও Practical (অন্যান্য)</h2>
+    <p style="font-size:13px;color:#64748b">এই অংশের কিছু এন্ডপয়েন্টের প্যারামিটার নিশ্চিত নয় — ফলাফল/ত্রুটি নিচে দেখাবে। মূল Incourse কাজে এর কোনো প্রভাব নেই।</p>
+    <div class="row">
+      <div><label>রেজি নং (SP/FF / Practical-এর জন্য)</label><input id="miscRegNo" placeholder="যেমন: 21223052182" inputmode="numeric"></div>
+      <div><label>পেপার কোড (Practical-এর জন্য)</label><input id="miscPaperCode" placeholder="যেমন: 242301" inputmode="numeric"></div>
+    </div>
+    <div class="row">
+      <div><label>Practical মার্কস</label><input id="miscPracMarks" placeholder="যেমন: 12" inputmode="numeric"></div>
+      <div><label>&nbsp;</label><button class="btn small" id="pracBtn" style="margin-top:0">🧪 Practical মার্কস সাবমিট</button></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn small" id="spffListBtn">📋 SP/FF ছাত্র তালিকা</button>
+      <button class="btn small" id="spffFormBtn">📥 SP/FF ফরম ডাউনলোড</button>
+      <button class="btn small" id="spffSubmitBtn">📝 SP/FF আবেদন সাবমিট</button>
+      <button class="btn small red" id="spffRemoveBtn">🗑️ SP/FF আবেদন বাতিল</button>
+      <button class="btn small" id="tcAddBtn">➕ TC দিয়ে ছাত্র যোগ (FF)</button>
+    </div>
+    <div id="miscResult" style="font-size:14px;margin-top:10px"></div>
+    <div class="err" id="miscErr"></div>
+  </div>
+
+</main>
+</div>
+<div class="foot">NU EMS Incourse Marks Entry • Data: NU EMS API (ems-api.nu.ac.bd)</div>
+
+<script>
+const API = "https://ems-api.nu.ac.bd/api";
+let TOKEN = null, captchaKey = null;
+let students = [];        // list from probable-candidates
+let paperList = [];       // [{code, name}] real papers for the list view
+let marksData = {};       // reg_no -> {submitted, papers:[{paper_code, inc, att, total}], error, skipped}
+let submittedMap = {};    // reg_no -> {paper_code: total} from confirm_status=1
+let Q = {};
+let portalData = null;    // {reg_no, form_fill_up_id, papers:[{code,name,ffd,isNA}], submitted:bool, submittedMarks:{}}
+
+const $ = id => document.getElementById(id);
+function showErr(id,msg){const e=$(id); if(e){e.textContent=msg; e.style.display='block';}}
+function hideErr(id){const e=$(id); if(e){e.style.display='none';}}
+function showOk(id,msg){const e=$(id); if(e){e.textContent=msg; e.style.display='block';}}
+// Visible variants: scroll the status area into view so feedback is never
+// hidden below a long table (a 72-row list hides the message otherwise).
+function showErrVisible(id,msg){showErr(id,msg); const e=$(id); if(e) e.scrollIntoView({behavior:"smooth", block:"nearest"});}
+function showOkVisible(id,msg){showOk(id,msg); const e=$(id); if(e) e.scrollIntoView({behavior:"smooth", block:"nearest"});}
+function authHeaders(){ return {"Authorization":"Bearer "+TOKEN,"Accept":"application/json"}; }
+function readQ(){
+  return {
+    exam_code:$("examCode").value.trim(), exam_year:$("examYear").value.trim(),
+    college_code:$("collegeCode").value.trim(), degree_code:$("degreeCode").value.trim(),
+    degree_group_code:$("degreeGroupCode").value.trim(), subject_code:$("subjectCode").value.trim()
+  };
+}
+
+// Two-step inline confirm (no native dialog - automation friendly)
+function twoStep(btn, label){
+  if(btn.dataset.armed==="1"){
+    delete btn.dataset.armed;
+    btn.textContent = btn.dataset.origText || btn.textContent;
+    return true;
+  }
+  btn.dataset.origText = btn.textContent;
+  btn.dataset.armed = "1";
+  btn.textContent = "⚠️ " + label + " — আবার ক্লিক করুন";
+  setTimeout(()=>{ if(btn.dataset.armed){ delete btn.dataset.armed; btn.textContent = btn.dataset.origText; } }, 8000);
+  return false;
+}
+
+function updateAcctBar(){
+  const bar = $("acctBar");
+  if(TOKEN && Q.college_code){
+    bar.style.display = "block";
+    bar.innerHTML = "<b>College Code:</b> "+Q.college_code+" &nbsp; <b>Exam:</b> "+Q.exam_code+"-"+Q.exam_year+" &nbsp; <b>Degree:</b> "+Q.degree_code+" &nbsp; <b>Degree Group:</b> "+Q.degree_group_code+" &nbsp; <b>Subject:</b> "+Q.subject_code;
+  } else { bar.style.display = "none"; }
+  updateSidebarInfo();
+}
+/* ---------- SIDEBAR INFO + SIDE DRAWER ---------- */
+function updateSidebarInfo(){
+  const el = $("sideInfo");
+  if(!el) return;
+  if(TOKEN && Q.college_code){
+    el.innerHTML =
+      '<div class="si-title">সক্রিয় তথ্য</div>'+
+      '<div class="si-row"><span>কলেজ কোড</span><b>'+Q.college_code+'</b></div>'+
+      '<div class="si-row"><span>পরীক্ষা</span><b>'+Q.exam_code+' — '+Q.exam_year+'</b></div>'+
+      '<div class="si-row"><span>ডিগ্রি</span><b>'+Q.degree_code+'</b></div>'+
+      '<div class="si-row"><span>ডিগ্রি গ্রুপ</span><b>'+Q.degree_group_code+'</b></div>'+
+      '<div class="si-row"><span>সাবজেক্ট</span><b>'+Q.subject_code+'</b></div>';
+  } else {
+    el.innerHTML = '<div class="si-title">সক্রিয় তথ্য</div><div style="color:#64748b">লগইন করা হয়নি</div>';
+  }
+}
+function applyAuthUI(){
+  const loggedIn = !!TOKEN;
+  document.body.classList.toggle("logged-in", loggedIn);
+  document.body.classList.toggle("logged-out", !loggedIn);
+  closeDrawer();
+}
+function openDrawer(){ const s=$("sidebar"), o=$("drawerOverlay"); if(s) s.classList.add("open"); if(o) o.classList.add("show"); }
+function closeDrawer(){ const s=$("sidebar"), o=$("drawerOverlay"); if(s) s.classList.remove("open"); if(o) o.classList.remove("show"); }
+(function initDrawer(){
+  const menuBtn = $("menuBtn"), sideClose = $("sideClose"), overlay = $("drawerOverlay"), sideLogout = $("sideLogout");
+  if(menuBtn) menuBtn.onclick = ()=>{ const s=$("sidebar"); (s && s.classList.contains("open")) ? closeDrawer() : openDrawer(); };
+  if(sideClose) sideClose.onclick = closeDrawer;
+  if(overlay) overlay.onclick = closeDrawer;
+  if(sideLogout) sideLogout.onclick = ()=>{ closeDrawer(); doLogout(); };
+  document.querySelectorAll(".side-nav a[data-target]").forEach(a=>{
+    a.addEventListener("click", (e)=>{
+      e.preventDefault();
+      const el = $(a.dataset.target);
+      if(el){ el.style.display = "block"; el.scrollIntoView({behavior:"smooth", block:"start"}); }
+      document.querySelectorAll(".side-nav a").forEach(x=>x.classList.remove("active"));
+      a.classList.add("active");
+      closeDrawer();
+    });
+  });
+  document.addEventListener("keydown", (e)=>{ if(e.key==="Escape") closeDrawer(); });
+})();
+
+
+/* ---------- CAPTCHA + LOGIN ---------- */
+async function loadCaptcha(){
+  try{
+    const r = await fetch(API+"/get-captcha-key");
+    const d = await r.json();
+    captchaKey = d.key;
+    $("captchaImg").src = d.img;
+    $("captchaAns").value = "";
+  }catch(e){ showErr("loginErr","ক্যাপচা লোড হয়নি, আবার চেষ্টা করুন"); }
+}
+$("refreshCaptcha").onclick = loadCaptcha;
+
+$("loginBtn").onclick = async ()=>{
+  hideErr("loginErr");
+  const u=$("username").value.trim(), p=$("password").value, c=$("captchaAns").value.trim();
+  if(!u||!p){showErr("loginErr","ইউজারনেম ও পাসওয়ার্ড দিন");return;}
+  if(!c){showErr("loginErr","ক্যাপচার উত্তর দিন");return;}
+  $("loginBtn").disabled=true; $("loginBtn").textContent="লগইন হচ্ছে...";
+  try{
+    const body = new URLSearchParams({username:u,password:p,captcha_answer:c,captcha_key:captchaKey});
+    const r = await fetch(API+"/college-user/login",{method:"POST",body});
+    const d = await r.json();
+    TOKEN = d.access_token || d.token || (d.data&&d.data.access_token);
+    if(!TOKEN) throw new Error(d.message||"লগইন ব্যর্থ");
+    try{ localStorage.setItem("nu_ems_token", TOKEN); }catch(e){}
+    Q = readQ();
+    $("loginCard").style.display="none";
+    $("settingsCard").style.display="block";
+    $("searchCard").style.display="block";
+    $("listCard").style.display="block";
+    $("dlCard").style.display="block";
+    $("miscCard").style.display="block";
+    $("logoutBtnTop").style.display="inline-block";
+    applyAuthUI();
+    updateAcctBar();
+  }catch(e){ showErr("loginErr","লগইন ব্যর্থ: "+e.message); loadCaptcha(); }
+  $("loginBtn").disabled=false; $("loginBtn").textContent="লগইন";
+};
+
+function doLogout(){
+  TOKEN=null;
+  try{ localStorage.removeItem("nu_ems_token"); }catch(e){}
+  students=[]; marksData={}; submittedMap={}; paperList=[];
+  portalData=null; Q={};
+  subjectPapersCache=null;
+  $("portalCard").style.display="none";
+  $("listCard").style.display="none";
+  $("dlCard").style.display="none";
+  $("miscCard").style.display="none";
+  $("searchCard").style.display="none";
+  $("settingsCard").style.display="none";
+  $("acctBar").style.display="none";
+  $("logoutBtnTop").style.display="none";
+  applyAuthUI();
+  $("loginCard").style.display="block";
+  loadCaptcha();
+}
+$("logoutBtnTop").onclick = doLogout;
+
+/* ---------- SEARCH HELPERS ---------- */
+function normalizeSearch(d){
+  let items = [];
+  if(Array.isArray(d)) items = d;
+  else if(Array.isArray(d.data)) items = d.data;
+  else if(d.data && typeof d.data==="object") items = [d.data];
+  else if(d.student) items = [d.student];
+  if(!items.length) return null;
+  let ff = (d.form_fill_up && d.form_fill_up.id) || (d.data && d.data.form_fill_up && d.data.form_fill_up.id) || null;
+  if(!ff){
+    // A cancelled student's record may carry the id on any item, not just [0].
+    for(const it of items){
+      if(!it) continue;
+      ff = it.form_fill_up_id || it.ffd_form_fill_up_id || (it.form_fill_up && it.form_fill_up.id) || null;
+      if(ff) break;
+    }
+  }
+  return {status:"success", data: items, form_fill_up: ff ? {id: ff} : undefined, raw: d};
+}
+async function searchStudent(reg_no){
+  const base = {
+    exam_code: Q.exam_code, exam_year: Q.exam_year,
+    subject_code: Q.degree_code==="1" ? Q.degree_group_code : Q.subject_code,
+    reg_no: reg_no
+  };
+  // PRIMARY: search-std-for-incourse — returns the student WITH core_paper items
+  // (the paper list). search-student returns details only, no core_paper.
+  try{
+    const url = API+"/college-user/search-std-for-incourse?"+new URLSearchParams(base);
+    const r = await fetch(url,{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    const d = await r.json();
+    if(d && d.status==="error") return d; // e.g. "already submitted" — meaningful, don't swallow
+    const norm = normalizeSearch(d);
+    if(norm) return norm;
+  }catch(e){
+    if(e.message && e.message.indexOf("সেশন শেষ")!==-1) throw e;
+  }
+  // FALLBACK: search-student — details only (no core_paper); paper list then
+  // comes from subject-type-wise-papers (see resolvePaperList).
+  try{
+    const url1 = API+"/college-user/search-student?"+new URLSearchParams({...base, college_code: Q.college_code});
+    const r1 = await fetch(url1,{headers:authHeaders()});
+    if(r1.status!==401){
+      const d1 = await r1.json();
+      const norm = normalizeSearch(d1);
+      if(norm) return norm;
+    }
+  }catch(e){}
+  return {status:"error", message:"ছাত্রের তথ্য পাওয়া যায়নি"};
+}
+
+/* ---- form_fill_up_id + per-paper ffd resolution ----
+   A cancelled student has NO form_fill_up_id in the primary search
+   (search-std-for-incourse) — and because that search returns a result,
+   the fallback to search-student never runs. So the submit used to send
+   form_fill_up_id: null and the API rejected it:
+   "The form fill up id field is required."
+   Resolve it from every source, in order:
+   1) the primary search result (any field/shape)
+   2) a direct search-student call (the endpoint that reliably returns it
+      for a cancelled student — the older submit app got past this
+      validation using it)
+   3) the probable-candidates row for this reg_no. */
+function extractFfd(sd){
+  if(!sd) return null;
+  if(sd.form_fill_up && sd.form_fill_up.id) return sd.form_fill_up.id;
+  const raw = sd.raw || sd;
+  if(raw && raw.form_fill_up && raw.form_fill_up.id) return raw.form_fill_up.id;
+  if(raw && raw.data && raw.data.form_fill_up && raw.data.form_fill_up.id) return raw.data.form_fill_up.id;
+  const arr = Array.isArray(sd.data) ? sd.data : [];
+  for(const it of arr){
+    if(!it) continue;
+    const v = it.form_fill_up_id || it.ffd_form_fill_up_id || (it.form_fill_up && it.form_fill_up.id) || null;
+    if(v) return v;
+  }
+  return null;
+}
+async function searchStudentOnly(reg_no){
+  try{
+    const base = {exam_code: Q.exam_code, exam_year: Q.exam_year,
+      subject_code: Q.degree_code==="1" ? Q.degree_group_code : Q.subject_code,
+      reg_no: reg_no, college_code: Q.college_code};
+    const r = await fetch(API+"/college-user/search-student?"+new URLSearchParams(base),{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    if(!r.ok) return null;
+    const d = await r.json();
+    return normalizeSearch(d);
+  }catch(e){
+    if(e.message && e.message.indexOf("সেশন শেষ")!==-1) throw e;
+    return null;
+  }
+}
+async function fetchFfdFromCandidates(reg_no){
+  try{
+    const q = {...Q, reg_no: reg_no, page:1, limit:5};
+    const url = API+"/college-user/incourse-probable-candidates?"+new URLSearchParams(q);
+    const r = await fetch(url,{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    if(!r.ok) return null;
+    const d = await r.json();
+    const payload = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : d;
+    const arr = Array.isArray(payload.data) ? payload.data : (Array.isArray(d) ? d : []);
+    if(!arr.length) return null;
+    const row = arr.find(x=>String(x.reg_no)===String(reg_no)) || arr[0];
+    if(!row) return null;
+    return row.form_fill_up_id || row.ffd_form_fill_up_id || (row.form_fill_up && row.form_fill_up.id) || null;
+  }catch(e){
+    if(e.message && e.message.indexOf("সেশন শেষ")!==-1) throw e;
+    return null;
+  }
+}
+async function resolveSubmitIds(reg_no, sd){
+  const ffdMap = {};
+  const arr0 = Array.isArray(sd && sd.data) ? sd.data : [];
+  arr0.forEach(it=>{ const cp=it.core_paper||{}; if(cp.paper_code) ffdMap[cp.paper_code]=it.id||null; });
+  let formFillUpId = extractFfd(sd);
+  if(!formFillUpId){
+    const s2 = await searchStudentOnly(reg_no);
+    if(s2){
+      formFillUpId = extractFfd(s2);
+      (Array.isArray(s2.data)?s2.data:[]).forEach(it=>{ const cp=it.core_paper||{}; if(cp.paper_code && !ffdMap[cp.paper_code]) ffdMap[cp.paper_code]=it.id||null; });
+    }
+  }
+  if(!formFillUpId){
+    formFillUpId = await fetchFfdFromCandidates(reg_no);
+  }
+  return {formFillUpId: formFillUpId || null, ffdMap: ffdMap};
+}
+
+/* ---------- SUBJECT PAPER LIST (definitive, via subject-type-wise-papers) ---------- */
+let subjectPapersCache = null; // {key, papers:[{code,name,incMax,incMin,attMax,attMin,isNA}]}
+function subjectPapersKey(){ return [Q.exam_code,Q.exam_year,Q.degree_code,Q.degree_group_code,Q.subject_code].join("|"); }
+async function fetchSubjectPapers(){
+  const key = subjectPapersKey();
+  if(subjectPapersCache && subjectPapersCache.key===key) return subjectPapersCache.papers;
+  try{
+    const q = {exam_code:Q.exam_code, exam_year:Q.exam_year, degree_code:Q.degree_code, degree_group_code:Q.degree_group_code, subject_code:Q.subject_code};
+    const r = await fetch(API+"/college-user/subject-type-wise-papers?"+new URLSearchParams(q),{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    if(!r.ok) return null;
+    const d = await r.json();
+    const payload = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : d;
+    const arr = Array.isArray(payload.data) ? payload.data : (Array.isArray(d) ? d : []);
+    const papers = [];
+    arr.forEach(it=>{
+      const cp = it.core_paper || it;
+      const code = cp.paper_code || it.paper_code || "";
+      if(!code) return;
+      const name = cp.paper_name || it.paper_name || code;
+      papers.push({
+        code: code, name: name,
+        incMax: Number(cp.incourse_marks ?? it.incourse_marks ?? 15),
+        incMin: Number(cp.minimum_incourse_marks ?? it.minimum_incourse_marks ?? 6),
+        attMax: Number(cp.att_incourse_marks ?? it.att_incourse_marks ?? 5),
+        attMin: 3,
+        isNA: isViva(name) || isPractical(name)
+      });
+    });
+    if(papers.length){
+      subjectPapersCache = {key:key, papers:papers};
+      return papers;
+    }
+  }catch(e){
+    if(e.message && e.message.indexOf("সেশন শেষ")!==-1) throw e;
+  }
+  return null;
+}
+
+/* Fallback paper source: incourse-probable-candidates.
+   For a cancelled / not-yet-submitted student, search-std-for-incourse returns
+   NO core_paper items and search-student returns details only, so the single
+   search has no paper list. The probable-candidates list ALWAYS carries
+   paper_codes on its first student — the same source the list view uses. */
+async function fetchPaperCodesFromCandidates(){
+  try{
+    const q = {...Q, reg_no:"", page:1, limit:5};
+    const url = API+"/college-user/incourse-probable-candidates?"+new URLSearchParams(q);
+    const r = await fetch(url,{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    if(!r.ok) return null;
+    const d = await r.json();
+    const payload = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : d;
+    const arr = Array.isArray(payload.data) ? payload.data : [];
+    if(!arr.length) return null;
+    const pc = String(arr[0].paper_codes||"").split(",").map(s=>s.trim()).filter(Boolean);
+    return pc.length ? pc : null;
+  }catch(e){
+    if(e.message && e.message.indexOf("সেশন শেষ")!==-1) throw e;
+    return null;
+  }
+}
+
+/* Resolve the paper list for one student, in priority order:
+   1) subject-type-wise-papers (definitive)  2) core_paper from search-std-for-incourse
+   3) paper_codes on the search row  4) probable-candidates first student's paper_codes.
+   The returned list INCLUDES the trailing non-incourse papers (Practical/VIVA);
+   callers split them out with splitNonIncourse() — they are shown as N/A rows,
+   never as editable incourse inputs. */
+async function resolvePaperList(sd, arr){
+  try{
+    const sp = await fetchSubjectPapers();
+    if(sp && sp.length){
+      const ffdMap = {};
+      (arr||[]).forEach(it=>{ const cp=it.core_paper||{}; if(cp.paper_code) ffdMap[cp.paper_code]=it.id||null; });
+      return sp.map(p=>({...p, ffd: ffdMap[p.code]||null}));
+    }
+  }catch(e){ if(e.message && e.message.indexOf("সেশন শেষ")!==-1) throw e; }
+  const items = (arr||[]).filter(it=>it.core_paper);
+  if(items.length){
+    return items.map(it=>{
+      const cp = it.core_paper||{};
+      return {code: cp.paper_code||"", name: cp.paper_name||cp.paper_code||"", ffd: it.id||null, isNA: isViva(cp.paper_name) || isPractical(cp.paper_name),
+        incMax: Number(cp.incourse_marks||15), incMin: Number(cp.minimum_incourse_marks||6),
+        attMax: Number(cp.att_incourse_marks||5), attMin: 3};
+    }).filter(p=>p.code);
+  }
+  const row = (arr && arr[0]) || {};
+  let pc = String(row.paper_codes||"").split(",").map(s=>s.trim()).filter(Boolean);
+  if(!pc.length){
+    // LAST RESORT: probable-candidates always carries paper_codes on its
+    // first student — this is what the list (bulk) view uses, and it works
+    // even for a cancelled / unsubmitted student whose search returns no papers.
+    try{ pc = (await fetchPaperCodesFromCandidates()) || []; }
+    catch(e){ if(e.message && e.message.indexOf("সেশন শেষ")!==-1) throw e; }
+  }
+  return pc.map(code=>({code:code, name:code, ffd:null, isNA:false, incMax:15, incMin:6, attMax:5, attMin:3}));
+}
+
+function fillPaperWiseSelect(list){
+  const sel = $("paperWiseSelect");
+  if(!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— পেপার বেছে নিন —</option>';
+  (list||[]).forEach(p=>{
+    const o = document.createElement("option");
+    o.value = p.code; o.textContent = p.code+" — "+p.name;
+    sel.appendChild(o);
+  });
+  if(cur) sel.value = cur;
+}
+
+/* Parse inc_marks string like "242301- 017, 242303- 018" -> {paper_code: total} */
+function parseIncMarks(s){
+  const out = {};
+  if(!s) return out;
+  String(s).split(",").forEach(part=>{
+    const m = part.trim().match(/^(\d+)\s*-\s*(\d+)/);
+    if(m) out[m[1]] = parseInt(m[2],10);
+  });
+  return out;
+}
+
+/* Check submitted status + fetch submitted marks.
+   Try getIncourseMarksList first (it returned 404 on 4 Nov 2026 — fall back
+   gracefully); the confirm_status=1 probable-candidates lookup is the reliable path. */
+async function getSubmittedMarks(reg_no){
+  try{
+    const q = {exam_code:Q.exam_code, exam_year:Q.exam_year, college_code:Q.college_code, subject_code:Q.subject_code, reg_no:reg_no};
+    const r = await fetch(API+"/college-user/getIncourseMarksList?"+new URLSearchParams(q),{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    if(r.ok){
+      const d = await r.json();
+      const payload = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : d;
+      const arr = Array.isArray(payload.data) ? payload.data : (Array.isArray(d) ? d : []);
+      if(arr.length){
+        const row = arr[0];
+        return {row: row, marks: parseIncMarks(row.inc_marks || ""), name: row.name || ""};
+      }
+    }
+  }catch(e){
+    if(e.message && e.message.indexOf("সেশন শেষ")!==-1) throw e;
+  }
+  try{
+    const q = {...Q, confirm_status:1, reg_no:reg_no, page:1, limit:5};
+    const url = API+"/college-user/incourse-probable-candidates?"+new URLSearchParams(q);
+    const r = await fetch(url,{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    const d = await r.json();
+    const payload = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : d;
+    const arr = Array.isArray(payload.data) ? payload.data : [];
+    if(!arr.length) return null;
+    const row = arr[0];
+    return {row: row, marks: parseIncMarks(row.inc_marks || ""), name: row.name || ""};
+  }catch(e){ return null; }
+}
+
+function isViva(name){
+  return /viva/i.test(name || "");
+}
+function isPractical(name){
+  return /practical/i.test(name || "");
+}
+
+/* ---------- Non-incourse papers (Practical / VIVA) ----------
+   The official portal's "Compulsory Subjects" table lists ALL the
+   department's papers: theory papers first (editable Incourse 6-15 +
+   Attendance 3-5), then the trailing non-incourse papers as display-only
+   "N/A" rows with NO inputs — e.g. Physics: PHYSICS PRACTICAL-IV (242716)
+   and VIVA-VOCE (242718); Marketing: only VIVA (242318).
+   Practical/VIVA marks belong to the separate Practical/Viva workflows,
+   NOT incourse entry — so they are never submittable here and never get
+   mark inputs. Detection: (1) name contains PRACTICAL or VIVA, (2) isNA
+   flag, (3) trailing even codes when the name is just the code
+   (paper_codes fallback — theory papers are odd, trailing codes are even). */
+function isNonIncoursePaper(p){
+  if(!p) return false;
+  if(isViva(p.name) || isPractical(p.name) || p.isNA) return true;
+  return false;
+}
+
+/* Split a paper list into {incourse, nonIncourse}, preserving order.
+   nonIncourse = trailing Practical/VIVA rows (display-only N/A). */
+function splitNonIncourse(list){
+  const arr = (list||[]).filter(p=>p && p.code);
+  if(!arr.length) return {incourse: [], nonIncourse: []};
+  const nonIdx = new Set();
+  arr.forEach((p,i)=>{ if(isNonIncoursePaper(p)) nonIdx.add(i); });
+  // Trailing-even fallback (paper_codes lists where name == code):
+  // walk back from the end while codes are even. Theory papers are odd.
+  let j = arr.length - 1;
+  while(j >= 0){
+    const p = arr[j];
+    const code = Number(p.code);
+    const nameIsCode = String(p.name||"").trim() === String(p.code).trim();
+    if(!isNaN(code) && code % 2 === 0 && nameIsCode && !nonIdx.has(j)){
+      nonIdx.add(j); j--;
+    } else break;
+  }
+  const incourse = [], nonIncourse = [];
+  arr.forEach((p,i)=>{ (nonIdx.has(i) ? nonIncourse : incourse).push(p); });
+  return {incourse: incourse, nonIncourse: nonIncourse};
+}
+
+/* Non-incourse papers for the current settings (cached subject papers). */
+async function getNonIncourseForSettings(){
+  try{
+    const sp = await fetchSubjectPapers();
+    if(sp && sp.length){
+      return splitNonIncourse(sp).nonIncourse;
+    }
+  }catch(e){}
+  return [];
+}
+function extractStudent(sd, arr){
+  const d = sd.raw || sd;
+  const dataObj = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : {};
+  const st = dataObj.student || (arr && arr[0]) || dataObj || {};
+  const cp0 = (arr && arr[0] && arr[0].core_paper) || {};
+  // College: the search response may carry it on the student object, the
+  // first item, or the top-level response — check all of them.
+  const first = (arr && arr[0]) || {};
+  const college_code = st.college_code || st.college_id || st.clg_code || st.collegeCode ||
+    first.college_code || first.college_id || first.clg_code ||
+    dataObj.college_code || dataObj.college_id || d.college_code || d.college_id || "";
+  const college_name = st.college_name || st.college || st.clg_name || st.collegeName ||
+    first.college_name || first.college || dataObj.college_name || d.college_name || "";
+  return {
+    reg_no: st.reg_no || "",
+    name: st.name || st.student_name || "",
+    father_name: st.father_name || st.fathers_name || "",
+    mother_name: st.mother_name || st.mothers_name || "",
+    session: st.ac_session || st.session || st.academic_session || "",
+    student_type: st.student_type || st.type || st.studentType || "",
+    college_code: college_code,
+    college_name: college_name
+  };
+}
+
+/* ---------- SINGLE SEARCH : portal view ---------- */
+$("searchOneBtn").onclick = async ()=>{
+  hideErr("singleErr"); hideErr("portalErr"); hideErr("portalOk");
+  $("portalCard").style.display="none";
+  portalData = null;
+  const regNo = $("singleRegNo").value.trim();
+  if(!regNo){ showErr("singleErr","রেজি নং দিন"); return; }
+  Q = readQ();
+  if(!Q.college_code || !Q.subject_code){ showErr("singleErr","কলেজ ও সাবজেক্ট কোড দিন"); return; }
+  updateAcctBar();
+  $("searchOneBtn").disabled=true; $("searchOneBtn").textContent="খুঁজছি...";
+  try{
+    // 1) Submitted check first (confirm_status=1)
+    const sub = await getSubmittedMarks(regNo);
+    if(sub){
+      // Already submitted — show read-only view with Cancel
+      buildPortalSubmitted(regNo, sub);
+      return;
+    }
+    // 2) Not submitted — fresh search for the entry form
+    const sd = await searchStudent(regNo);
+    if(sd.status==="error"){
+      const msg = typeof sd.message==="string" ? sd.message : "খুঁজে পাওয়া যায়নি";
+      if(msg.toLowerCase().indexOf("already submitted")!==-1){
+        const sub2 = await getSubmittedMarks(regNo);
+        if(sub2){ buildPortalSubmitted(regNo, sub2); return; }
+      }
+      throw new Error(msg);
+    }
+    const arr = Array.isArray(sd.data) ? sd.data : [];
+    if(!arr.length) throw new Error("ছাত্রের তথ্য পাওয়া যায়নি");
+    await buildPortalEntry(regNo, sd, arr);
+  }catch(e){ showErr("singleErr", e.message); }
+  $("searchOneBtn").disabled=false; $("searchOneBtn").textContent="🔍 SEARCH";
+};
+
+function renderDetails(st){
+  const college = st.college_name ? ((st.college_code ? st.college_code+" — " : "")+st.college_name) : (st.college_code || "-");
+  $("portalDetails").innerHTML =
+    "<span><b>REGISTRATION NO:</b> "+(st.reg_no||"-")+"</span>"+
+    "<span><b>NAME:</b> "+(st.name||"-")+"</span>"+
+    "<span><b>FATHER'S NAME:</b> "+(st.father_name||"-")+"</span>"+
+    "<span><b>MOTHER'S NAME:</b> "+(st.mother_name||"-")+"</span>"+
+    "<span><b>SESSION:</b> "+(st.session||"-")+"</span>"+
+    "<span><b>STUDENT TYPE:</b> "+(st.student_type||"-")+"</span>"+
+    "<span><b>COLLEGE:</b> "+college+"</span>";
+}
+
+async function buildPortalEntry(regNo, sd, arr){
+  let st = extractStudent(sd, arr);
+  if(!st.reg_no) st.reg_no = regNo;
+  // If the primary search returned no personal details (name blank),
+  // fall back to search-student, which returns the student details.
+  // (Some students' search-std-for-incourse result carries papers but
+  // no name/father/session — the details panel would show only dashes.)
+  if(!st.name){
+    try{
+      const sd2 = await searchStudentOnly(regNo);
+      if(sd2 && sd2.status!=="error"){
+        const arr2 = Array.isArray(sd2.data) ? sd2.data : [];
+        const st2 = extractStudent(sd2, arr2);
+        for(const k of ["name","father_name","mother_name","session","student_type","college_code","college_name"]){
+          if(!st[k] && st2[k]) st[k] = st2[k];
+        }
+      }
+    }catch(e){}
+  }
+  renderDetails(st);
+  // form_fill_up_id: a cancelled student has none in the primary search
+  // (search-std-for-incourse) — pull it from search-student / candidates.
+  const ids = await resolveSubmitIds(regNo, sd);
+  const formFillUpId = ids.formFillUpId;
+  // Paper list: subject-type-wise-papers first, then core_paper, then paper_codes.
+  // Theory papers get editable inputs; trailing Practical/VIVA are shown as
+  // display-only N/A rows (like the official portal) — never submittable.
+  const resolved = await resolvePaperList(sd, arr);
+  const split = splitNonIncourse(resolved);
+  const papers = [];
+  const tb = $("portalBody"); tb.innerHTML = "";
+  if(split.incourse.length || split.nonIncourse.length){
+    split.incourse.forEach(p=>{
+      papers.push({code: p.code, name: p.name, ffd: p.ffd || ids.ffdMap[p.code] || null, isNA: false});
+      const tr = document.createElement("tr");
+      tr.innerHTML = "<td>"+p.name+"</td><td>"+p.code+"</td>"+
+        '<td><input class="mark-inc" data-paper="'+p.code+'" inputmode="numeric" placeholder="'+p.incMin+'-'+p.incMax+'"></td>'+
+        '<td><input class="mark-att" data-paper="'+p.code+'" inputmode="numeric" placeholder="'+p.attMin+'-'+p.attMax+'"></td>';
+      tb.appendChild(tr);
+    });
+    // Trailing non-incourse papers (Practical, VIVA): display-only N/A rows, no inputs.
+    split.nonIncourse.forEach(p=>{
+      const tr = document.createElement("tr");
+      tr.className = "na-row";
+      tr.innerHTML = "<td>"+p.name+"</td><td>"+p.code+'</td><td class="na-cell">N/A</td><td class="na-cell">N/A</td>';
+      tb.appendChild(tr);
+    });
+  }else{
+    tb.innerHTML = '<tr><td colspan="4" class="center">ডিপার্টমেন্টের পেপার তালিকা কোনো উৎস থেকেই লোড করা যায়নি। তালিকা (বাল্ক) মোড ব্যবহার করুন।</td></tr>';
+  }
+  fillPaperWiseSelect(split.incourse);
+  portalData = {reg_no: regNo, form_fill_up_id: formFillUpId, papers: papers, submitted:false, submittedMarks:{}};
+  $("portalStatus").innerHTML = "";
+  $("portalActions").innerHTML = '<button class="btn green" id="portalSubmitBtn">SUBMIT</button>';
+  $("portalSubmitBtn").onclick = (e)=>submitPortal(e.target);
+  $("portalCard").style.display="block";
+  $("portalCard").scrollIntoView({behavior:"smooth"});
+}
+
+async function buildPortalSubmitted(regNo, sub){
+  const st = {reg_no: regNo, name: sub.name || "", father_name:"", mother_name:"", session:"", student_type:"", college_code: sub.college_code || sub.college_id || "", college_name: sub.college_name || sub.college || ""};
+  renderDetails(st);
+  const marks = sub.marks || {};
+  // Non-incourse papers (Practical/VIVA) never appear in the submitted incourse
+  // table — they are shown as N/A rows below, like the official portal.
+  const nonInc = await getNonIncourseForSettings();
+  const nonCodes = {};
+  nonInc.forEach(p=>{ nonCodes[p.code] = true; });
+  const codes = Object.keys(marks).filter(c=>!nonCodes[c]);
+  const tb = $("portalBody"); tb.innerHTML = "";
+  portalData = {reg_no: regNo, form_fill_up_id: null, papers: [], submitted:true, submittedMarks: marks};
+  if(codes.length){
+    codes.forEach(code=>{
+      const total = marks[code];
+      portalData.papers.push({code: code, name: code, ffd: null, isNA:false});
+      const tr = document.createElement("tr");
+      tr.innerHTML = "<td>"+code+"</td><td>"+code+"</td><td><b>"+total+"</b> <span style='color:#64748b;font-size:12px'>(মোট)</span></td><td>—</td>";
+      tb.appendChild(tr);
+    });
+  }else{
+    tb.innerHTML = '<tr><td colspan="4" class="center">সাবমিট করা আছে, কিন্তু মার্কসের বিস্তারিত পাওয়া যায়নি।</td></tr>';
+  }
+  // Trailing non-incourse papers (Practical, VIVA): display-only N/A rows.
+  nonInc.forEach(p=>{
+    const tr = document.createElement("tr");
+    tr.className = "na-row";
+    tr.innerHTML = "<td>"+p.name+"</td><td>"+p.code+'</td><td class="na-cell">N/A</td><td class="na-cell">N/A</td>';
+    tb.appendChild(tr);
+  });
+  $("portalStatus").innerHTML = '<div class="submitted-banner">✅ Submitted — এই ছাত্রের মার্কস ইতিমধ্যে সাবমিট করা আছে।</div>';
+  $("portalActions").innerHTML = '<button class="btn red" id="portalCancelBtn">🔄 বাতিল করুন (Cancel)</button> <span style="font-size:13px;color:#64748b">বাতিল করলে আবার এন্ট্রি করা যাবে।</span>';
+  $("portalCancelBtn").onclick = (e)=>cancelPortal(e.target);
+  $("portalCard").style.display="block";
+  $("portalCard").scrollIntoView({behavior:"smooth"});
+}
+
+async function submitPortal(btn){
+  hideErr("portalErr"); hideErr("portalOk");
+  if(!portalData || portalData.submitted){ showErr("portalErr","এই ছাত্র সাবমিট করা আছে — আগে বাতিল করুন"); return; }
+  const rows = document.querySelectorAll('#portalBody tr');
+  const papers = [];
+  const skippedCodes = [];
+  const noFfdCodes = [];
+  let hasEmpty = false, hasAny = false;
+  for(const tr of rows){
+    const incInp = tr.querySelector('input.mark-inc');
+    const attInp = tr.querySelector('input.mark-att');
+    if(!incInp || !attInp) continue; // safety: skip any row without inputs
+    const code = incInp.dataset.paper;
+    const iv = incInp.value.trim(), av = attInp.value.trim();
+    if(iv==="" && av===""){ hasEmpty = true; skippedCodes.push(code); continue; }
+    if(iv==="" || av===""){
+      showErrVisible("portalErr", code+": ইনকোর্স ও Attendance — দুটোই দিতে হবে");
+      return;
+    }
+    const inc = Number(iv), att = Number(av);
+    if(isNaN(inc) || inc<6 || inc>15){ showErrVisible("portalErr", code+": ইনকোর্স 6-15 এর মধ্যে হতে হবে"); return; }
+    if(isNaN(att) || att<3 || att>5){ showErrVisible("portalErr", code+": Attendance 3-5 এর মধ্যে হতে হবে"); return; }
+    const p = portalData.papers.find(x=>x.code===code) || {};
+    // Never send form_fill_up_id as ffd_id: the header ID is not a valid
+    // per-paper detail record — the server rejects it ("ffd_id is invalid").
+    // If a paper has no real ffd_id, stop with a clear error instead.
+    if(!p.ffd){ noFfdCodes.push(code); continue; }
+    hasAny = true;
+    papers.push({paper_code: code, incourse_paper_marks: inc, att_incourse_marks: att, ffd_id: p.ffd});
+  }
+  // Papers whose form-fill detail record (ffd_id) is missing: do not submit.
+  if(noFfdCodes.length){ showErrVisible("portalErr","এই পেপারগুলোর ফরম ফিলাপের বিস্তারিত রেকর্ড (ffd_id) পাওয়া যায়নি: "+noFfdCodes.join(", ")+" — সাবমিট করা হয়নি। কলেজ থেকে ফরম ফিলাপ ঠিক করতে হবে।"); return; }
+  // No marks at all: never send an empty request — say so clearly instead.
+  if(!hasAny){ showErrVisible("portalErr","কোনো মার্কস দেওয়া হয়নি — সাবমিটের আগে মার্কস দিন।"); return; }
+  const skipNote = skippedCodes.length ? " খালি থাকায় বাদ: "+skippedCodes.join(", ")+"।" : "";
+  // First click only arms the two-step confirm — say so visibly, so the
+  // button never looks unresponsive.
+  if(hasEmpty && !twoStep(btn, papers.length+"টি পেপার সাবমিট নিশ্চিত? কিছু মার্কস খালি")){ showErrVisible("portalErr","⚠️ নিশ্চিত করতে SUBMIT আবার ক্লিক করুন — "+papers.length+"টি পেপার সাবমিট হবে।"+skipNote); return; }
+  if(!hasEmpty && !twoStep(btn, papers.length+"টি পেপার সাবমিট নিশ্চিত?")){ showErrVisible("portalErr","⚠️ নিশ্চিত করতে SUBMIT আবার ক্লিক করুন — "+papers.length+"টি পেপার সাবমিট হবে।"); return; }
+  // Never send a null form_fill_up_id — the API rejects it
+  // ("The form fill up id field is required"). Resolve it from every
+  // source first; if it is still missing, stop with a clear error.
+  if(!portalData.form_fill_up_id){
+    const ids = await resolveSubmitIds(portalData.reg_no, null);
+    portalData.form_fill_up_id = ids.formFillUpId;
+  }
+  if(!portalData.form_fill_up_id){
+    showErr("portalErr", "ফরম ফিলাপ আইডি পাওয়া যায়নি — ছাত্রটির ফরম ফিলাপ তথ্য API থেকে আসছে না। সাবমিট করা হয়নি।");
+    return;
+  }
+  btn.disabled = true; btn.textContent = "সাবমিট হচ্ছে...";
+  try{
+    const payload = {
+      exam_code: Q.exam_code, exam_year: Q.exam_year,
+      degree_code: Q.degree_code, degree_group_code: Q.degree_group_code, subject_code: Q.subject_code,
+      reg_no: portalData.reg_no, form_fill_up_id: portalData.form_fill_up_id, papers: papers
+    };
+    const r = await fetch(API+"/college-user/submit-incourse-by-cu",{
+      method:"POST", headers:{...authHeaders(), "Content-Type":"application/json"},
+      body: JSON.stringify(payload)
+    });
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    const d = await r.json();
+    if(d.status==="success"){
+      // Verify on the server — never trust the local success line alone.
+      // (A submit can report success yet not persist, e.g. wrong-college token.)
+      await new Promise(r=>setTimeout(r,1000));
+      const verified = await getSubmittedMarks(portalData.reg_no);
+      if(verified && Object.keys(verified.marks||{}).length){
+        showOkVisible("portalOk", "✅ সাবমিট সফল! সার্ভারে যাচাই হয়েছে ✅ ("+papers.length+"টি পেপার)"+skipNote);
+        document.querySelectorAll('#portalBody input').forEach(i=>i.disabled=true);
+        portalData.submitted = true;
+        $("portalStatus").innerHTML = '<div class="submitted-banner">✅ Submitted — সার্ভারে যাচাই হয়েছে</div>';
+        $("portalActions").innerHTML = '<button class="btn red" id="portalCancelBtn">🔄 বাতিল করুন (Cancel)</button>';
+        $("portalCancelBtn").onclick = (e)=>cancelPortal(e.target);
+      }else{
+        showErrVisible("portalErr", "⚠️ সাবমিট সফল দেখিয়েছে, কিন্তু সার্ভারে মার্কস এখনো দেখা যাচ্ছে না। হয়তো ভুল অ্যাকাউন্টে সাবমিট হয়েছে — তালিকা রিফ্রেশ করে আবার যাচাই করুন।");
+      }
+    }else throw new Error(d.message || "সাবমিশন ব্যর্থ");
+  }catch(e){ showErrVisible("portalErr", e.message); }
+  btn.disabled = false; btn.textContent = "SUBMIT";
+}
+
+async function cancelPortal(btn){
+  hideErr("portalErr"); hideErr("portalOk");
+  if(!portalData) return;
+  if(!twoStep(btn, "বাতিল নিশ্চিত?")) return;
+  btn.disabled = true;
+  try{
+    const q = {exam_code:Q.exam_code, exam_year:Q.exam_year, college_code:Q.college_code, subject_code:Q.subject_code, reg_no:portalData.reg_no};
+    const url = API+"/college-user/cancel-incourse-submission-by-cu?"+new URLSearchParams(q);
+    const r = await fetch(url,{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    const d = await r.json();
+    if(d.status==="success"){
+      showOk("portalOk", "✅ সাবমিশন বাতিল হয়েছে! আবার খুঁজে নতুন মার্কস দিন।");
+      setTimeout(()=>{ $("searchOneBtn").click(); }, 1500);
+    }else throw new Error(d.message || "বাতিল ব্যর্থ");
+  }catch(e){ showErr("portalErr", e.message); btn.disabled = false; }
+}
+
+/* ---------- LIST VIEW ---------- */
+$("loadBtn").onclick = async ()=>{
+  hideErr("entryErr"); hideErr("entryOk");
+  Q = readQ();
+  if(!Q.college_code || !Q.subject_code){ showErr("entryErr","কলেজ ও সাবজেক্ট কোড দিন"); return; }
+  updateAcctBar();
+  $("loadBtn").disabled=true; $("loadBtn").textContent="লোড হচ্ছে...";
+  students=[]; marksData={}; submittedMap={}; paperList=[];
+  try{
+    // 1) All probable candidates (paginated)
+    let page=1, total=0;
+    while(true){
+      const q = {...Q, reg_no:"", page, limit:100};
+      const url = API+"/college-user/incourse-probable-candidates?"+new URLSearchParams(q);
+      const r = await fetch(url,{headers:authHeaders()});
+      if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+      const d = await r.json();
+      const payload = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : d;
+      const arr = Array.isArray(payload.data) ? payload.data : [];
+      if(page===1) total = payload.total || arr.length;
+      students.push(...arr);
+      if(arr.length<100 || students.length>=total) break;
+      page++;
+    }
+    if(!students.length) throw new Error("কোনো ছাত্র পাওয়া যায়নি");
+    // 2) Submitted-only list (confirm_status=1) for status + marks
+    page=1;
+    while(true){
+      const q = {...Q, confirm_status:1, reg_no:"", page, limit:100};
+      const url = API+"/college-user/incourse-probable-candidates?"+new URLSearchParams(q);
+      const r = await fetch(url,{headers:authHeaders()});
+      if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+      const d = await r.json();
+      const payload = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : d;
+      const arr = Array.isArray(payload.data) ? payload.data : [];
+      if(page===1) total = payload.total || arr.length;
+      arr.forEach(row=>{
+        submittedMap[row.reg_no] = parseIncMarks(row.inc_marks || "");
+        marksData[row.reg_no] = {submitted:true, papers: Object.keys(submittedMap[row.reg_no]).map(code=>({paper_code:code, total:submittedMap[row.reg_no][code]}))};
+      });
+      if(arr.length<100 || Object.keys(submittedMap).length>=total) break;
+      page++;
+    }
+    // 3) Real paper list: subject-type-wise-papers first, then first-student
+    // search (core_paper), then paper_codes fallback. Trailing Practical/VIVA
+    // are split out (display-only N/A on the portal table) — they never
+    // become incourse columns.
+    const pc = (students[0].paper_codes||"").split(",").map(s=>s.trim()).filter(Boolean);
+    let fullList = pc.map(code=>({code: code, name: code}));
+    try{
+      const sp = await fetchSubjectPapers();
+      if(sp && sp.length){
+        fullList = sp.map(p=>({code:p.code, name:p.name, isNA:p.isNA}));
+      }else{
+        const sd = await searchStudent(students[0].reg_no);
+        const arr = (sd && Array.isArray(sd.data)) ? sd.data : [];
+        const items = arr.filter(it=>it.core_paper);
+        if(items.length){
+          fullList = items.map(it=>({code: it.core_paper.paper_code, name: it.core_paper.paper_name || it.core_paper.paper_code}));
+        }
+      }
+    }catch(e){ /* keep paper_codes fallback */ }
+    const spList = splitNonIncourse(fullList);
+    paperList = spList.incourse;
+    fillPaperWiseSelect(paperList);
+    renderEntryTable();
+    $("submitAllBtn").style.display="inline-block";
+    $("listCard").scrollIntoView({behavior:"smooth"});
+  }catch(e){ showErr("entryErr", e.message); }
+  $("loadBtn").disabled=false; $("loadBtn").textContent="তালিকা লোড করুন";
+};
+
+function renderEntryTable(){
+  const head = $("entryHead");
+  let h1 = "<tr><th rowspan='2'>SL</th><th rowspan='2'>রেজি নং</th><th rowspan='2'>নাম</th>";
+  let h2 = "<tr>";
+  paperList.forEach(p=>{ h1 += "<th colspan='2'>"+p.code+"</th>"; h2 += "<th>Inc (6-15)</th><th>Att (3-5)</th>"; });
+  h1 += "<th rowspan='2'>স্ট্যাটাস</th><th rowspan='2'></th></tr>";
+  h2 += "</tr>";
+  head.innerHTML = h1 + h2;
+  const tb = $("entryBody"); tb.innerHTML="";
+  students.forEach((s,i)=>{
+    const md = marksData[s.reg_no] || {};
+    const tr = document.createElement("tr");
+    if(md.submitted) tr.className="submitted";
+    let h = "<td>"+(i+1)+"</td><td>"+s.reg_no+"</td><td>"+(s.name||"")+"</td>";
+    paperList.forEach(p=>{
+      if(md.submitted){
+        const total = (submittedMap[s.reg_no]||{})[p.code];
+        h += "<td colspan='2' style='text-align:center'><b>"+(total!=null?total:"—")+"</b></td>";
+      }else{
+        h += '<td><input class="mark-inc" data-reg="'+s.reg_no+'" data-paper="'+p.code+'" inputmode="numeric" placeholder="6-15"></td>';
+        h += '<td><input class="mark-att" data-reg="'+s.reg_no+'" data-paper="'+p.code+'" inputmode="numeric" placeholder="3-5"></td>';
+      }
+    });
+    let st = '<span class="status-skip">-</span>';
+    if(md.submitted) st='<span class="status-ok">✅ সাবমিটেড</span>';
+    else if(md.error) st='<span class="status-fail">❌ ব্যর্থ</span>';
+    else if(md.skipped) st='<span class="status-skip">⏭️ স্কিপ</span>';
+    h += "<td>"+st+"</td>";
+    if(md.submitted){
+      h += '<td><button class="btn small red" onclick="cancelOneList(\''+s.reg_no+'\',this)">বাতিল</button></td>';
+    }else{
+      h += '<td><button class="btn small" onclick="submitOneList(\''+s.reg_no+'\',this)">সাবমিট</button></td>';
+    }
+    tr.innerHTML = h;
+    tb.appendChild(tr);
+  });
+  $("totalBadge").textContent = "মোট: "+students.length;
+  const done = Object.values(marksData).filter(m=>m.submitted).length;
+  if(done>0){ $("doneBadge").style.display="inline-block"; $("doneBadge").textContent="সাবমিটেড: "+done; }
+}
+
+function realPaperSet(arr){
+  const set = {};
+  (arr||[]).forEach(it=>{
+    const cp = it.core_paper || {};
+    if(cp.paper_code && !isViva(cp.paper_name) && !isPractical(cp.paper_name)) set[cp.paper_code] = true;
+  });
+  return set;
+}
+
+// Returns: "submitted" | "empty" (no marks) | "failed" | "skipped" | "confirm" (waiting for 2nd click).
+// quiet=true (Submit-All) suppresses per-row messages — the caller shows one summary.
+window.submitOneList = async (reg_no, btn, quiet)=>{
+  if(!quiet) hideErr("entryErr");
+  const incInputs = document.querySelectorAll('input.mark-inc[data-reg="'+reg_no+'"]');
+  const attInputs = document.querySelectorAll('input.mark-att[data-reg="'+reg_no+'"]');
+  const byPaper = {};
+  incInputs.forEach(inp=>{ byPaper[inp.dataset.paper] = byPaper[inp.dataset.paper]||{}; byPaper[inp.dataset.paper].inc = inp.value.trim(); });
+  attInputs.forEach(inp=>{ byPaper[inp.dataset.paper] = byPaper[inp.dataset.paper]||{}; byPaper[inp.dataset.paper].att = inp.value.trim(); });
+  const codes = Object.keys(byPaper);
+  let hasEmpty = false, hasAny = false;
+  const draft = [];
+  const skippedCodes = [];
+  for(const code of codes){
+    const iv = byPaper[code].inc || "", av = byPaper[code].att || "";
+    if(iv==="" && av===""){ hasEmpty = true; skippedCodes.push(code); continue; }
+    if(iv==="" || av===""){ if(!quiet) showErrVisible("entryErr", reg_no+" — "+code+": ইনকোর্স ও Attendance দুটোই দিন"); return "failed"; }
+    const inc = Number(iv), att = Number(av);
+    if(isNaN(inc)||inc<6||inc>15){ if(!quiet) showErrVisible("entryErr", reg_no+" — "+code+": ইনকোর্স 6-15 এর মধ্যে হতে হবে"); return "failed"; }
+    if(isNaN(att)||att<3||att>5){ if(!quiet) showErrVisible("entryErr", reg_no+" — "+code+": Attendance 3-5 এর মধ্যে হতে হবে"); return "failed"; }
+    hasAny = true;
+    draft.push({paper_code: code, incourse_paper_marks: inc, att_incourse_marks: att});
+  }
+  // No marks at all: never send an empty request — say so clearly instead.
+  if(!hasAny){ if(!quiet) showErrVisible("entryErr", reg_no+": কোনো মার্কস দেওয়া হয়নি — সাবমিটের আগে মার্কস দিন।"); return "empty"; }
+  const skipNote = skippedCodes.length ? " খালি থাকায় বাদ: "+skippedCodes.join(", ")+"।" : "";
+  if(hasEmpty && btn && !twoStep(btn, "কিছু মার্কস খালি — তবুও সাবমিট?")){ showErrVisible("entryErr","⚠️ নিশ্চিত করতে আবার সাবমিট ক্লিক করুন — "+draft.length+"টি পেপার সাবমিট হবে।"+skipNote); return "confirm"; }
+
+  let sd;
+  try{ sd = await searchStudent(reg_no); }
+  catch(e){ if(!quiet) showErrVisible("entryErr", reg_no+": "+e.message); return "failed"; }
+  if(sd.status==="error"){
+    marksData[reg_no] = {skipped:true, error: sd.message};
+    renderEntryTable();
+    return "failed";
+  }
+  const arr = Array.isArray(sd.data) ? sd.data : [];
+  if(!arr.length){
+    marksData[reg_no] = {skipped:true, error:"তথ্য পাওয়া যায়নি"};
+    renderEntryTable();
+    return "failed";
+  }
+  let realSet = realPaperSet(arr);
+  if(!Object.keys(realSet).length && paperList.length){
+    // Cancelled / unsubmitted student: the search returns no core_paper, so
+    // use the list view's resolved paper list (probable-candidates) instead.
+    realSet = {};
+    paperList.forEach(p=>{ realSet[p.code] = true; });
+  }
+  // form_fill_up_id + per-paper ffd: a cancelled student has none in the
+  // primary search — pull them from search-student / probable-candidates.
+  const ids = await resolveSubmitIds(reg_no, sd);
+  const ffdMap = ids.ffdMap;
+  const formFillUpId = ids.formFillUpId;
+  if(!formFillUpId){
+    if(!quiet) showErrVisible("entryErr", reg_no+": ফরম ফিলাপ আইডি পাওয়া যায়নি — ছাত্রটির ফরম ফিলাপ তথ্য API থেকে আসছে না। সাবমিট করা হয়নি।");
+    return "failed";
+  }
+  // Only submit REAL incourse papers (the VIVA is not an incourse paper —
+  // it has its own separate VIVA section and is never in this payload).
+  // Never send formFillUpId as ffd_id: the header ID is not a valid
+  // per-paper detail record — the server rejects it ("ffd_id is invalid").
+  const noFfdCodes = [];
+  const papers = draft.filter(p=>realSet[p.paper_code]).map(p=>{
+    if(!ffdMap[p.paper_code]){ noFfdCodes.push(p.paper_code); return null; }
+    return {paper_code: p.paper_code, incourse_paper_marks: p.incourse_paper_marks,
+    att_incourse_marks: p.att_incourse_marks, ffd_id: ffdMap[p.paper_code]};
+  }).filter(Boolean);
+  if(noFfdCodes.length){
+    if(!quiet) showErrVisible("entryErr", reg_no+": এই পেপারগুলোর ফরম ফিলাপের বিস্তারিত রেকর্ড (ffd_id) পাওয়া যায়নি: "+noFfdCodes.join(", ")+" — সাবমিট করা হয়নি। কলেজ থেকে ফরম ফিলাপ ঠিক করতে হবে।");
+    return "failed";
+  }
+  if(!papers.length){ if(!quiet) showErrVisible("entryErr", reg_no+": কোনো আসল পেপার পাওয়া যায়নি — ডিপার্টমেন্টের পেপার তালিকা কোনো উৎস থেকেই লোড করা যায়নি। তালিকা (বাল্ক) মোড ব্যবহার করুন।"); return "failed"; }
+
+  const payload = {
+    exam_code: Q.exam_code, exam_year: Q.exam_year,
+    degree_code: Q.degree_code, degree_group_code: Q.degree_group_code, subject_code: Q.subject_code,
+    reg_no: reg_no, form_fill_up_id: formFillUpId, papers: papers
+  };
+  let st = "failed";
+  try{
+    const r = await fetch(API+"/college-user/submit-incourse-by-cu",{
+      method:"POST", headers:{...authHeaders(), "Content-Type":"application/json"},
+      body: JSON.stringify(payload)
+    });
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    const d = await r.json();
+    if(d.status==="success"){
+      // Verify on the server — never trust the local success line alone.
+      await new Promise(r=>setTimeout(r,1000));
+      const verified = await getSubmittedMarks(reg_no);
+      if(verified && Object.keys(verified.marks||{}).length){
+        marksData[reg_no] = {submitted:true, papers: papers.map(p=>({paper_code:p.paper_code, total:p.incourse_paper_marks + p.att_incourse_marks}))};
+        submittedMap[reg_no] = {};
+        papers.forEach(p=>{ submittedMap[reg_no][p.paper_code] = p.incourse_paper_marks + p.att_incourse_marks; });
+        if(!quiet) showOkVisible("entryOk", reg_no+" — সাবমিট সফল ✅ (সার্ভারে যাচাই হয়েছে, "+papers.length+"টি পেপার)"+skipNote);
+        st = "submitted";
+      }else{
+        marksData[reg_no] = {error:true};
+        if(!quiet) showErrVisible("entryErr", reg_no+": সাবমিট সফল দেখিয়েছে কিন্তু সার্ভারে মার্কস পাওয়া যায়নি — আবার যাচাই করুন (হয়তো ভুল অ্যাকাউন্ট)");
+      }
+    }else throw new Error(d.message || "সাবমিশন ব্যর্থ");
+  }catch(e){
+    marksData[reg_no] = {error:true};
+    if(!quiet) showErrVisible("entryErr", reg_no+": "+e.message);
+    st = "failed";
+  }
+  renderEntryTable();
+  return st;
+};
+
+window.cancelOneList = async (reg_no, btn)=>{
+  hideErr("entryErr"); hideErr("entryOk");
+  if(btn && !twoStep(btn, "বাতিল নিশ্চিত?")) return;
+  if(btn) btn.disabled = true;
+  try{
+    const q = {exam_code:Q.exam_code, exam_year:Q.exam_year, college_code:Q.college_code, subject_code:Q.subject_code, reg_no:reg_no};
+    const url = API+"/college-user/cancel-incourse-submission-by-cu?"+new URLSearchParams(q);
+    const r = await fetch(url,{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    const d = await r.json();
+    if(d.status==="success"){
+      delete marksData[reg_no];
+      delete submittedMap[reg_no];
+      showOk("entryOk", reg_no+" — বাতিল হয়েছে ✅ এখন আবার এন্ট্রি করা যাবে");
+    }else throw new Error(d.message || "বাতিল ব্যর্থ");
+  }catch(e){
+    showErr("entryErr", reg_no+": "+e.message);
+    if(btn) btn.disabled = false;
+  }
+  renderEntryTable();
+};
+
+$("submitAllBtn").onclick = async ()=>{
+  if(!students.length) return;
+  hideErr("entryErr"); hideErr("entryOk");
+  // If nobody has any marks at all, say so clearly — don't run the loop
+  // (and don't silently arm the confirm and do nothing on the first click).
+  let anyMarks = false;
+  document.querySelectorAll('#entryBody input.mark-inc, #entryBody input.mark-att').forEach(i=>{ if(i.value.trim()!=="") anyMarks = true; });
+  if(!anyMarks){ showErrVisible("entryErr","কোনো ছাত্রের মার্কস দেওয়া হয়নি — সাবমিটের আগে মার্কস দিন।"); return; }
+  if(!twoStep($("submitAllBtn"), students.length+" জন সাবমিট নিশ্চিত?")){ showErrVisible("entryErr","⚠️ নিশ্চিত করতে 'সবার মার্কস সাবমিট করুন' আবার ক্লিক করুন।"); return; }
+  $("submitAllBtn").disabled=true;
+  $("progWrap").style.display="block";
+  let done=0, okN=0, emptyN=0, failN=0;
+  for(const s of students){
+    if(marksData[s.reg_no] && marksData[s.reg_no].submitted){ okN++; done++; continue; }
+    const st = await window.submitOneList(s.reg_no, null, true);
+    if(st==="submitted") okN++;
+    else if(st==="empty") emptyN++;
+    else failN++;
+    done++;
+    $("progBar").style.width=Math.round(done/students.length*100)+"%";
+    await new Promise(r=>setTimeout(r,300));
+  }
+  $("progWrap").style.display="none";
+  $("submitAllBtn").disabled=false;
+  const summary = "সম্পন্ন! সফল: "+okN+", মার্কস না দেওয়ায় বাদ: "+emptyN+", ব্যর্থ: "+failN+" / মোট "+students.length;
+  if(okN===0) showErrVisible("entryErr","কোনো মার্কস সাবমিট হয়নি — "+summary);
+  else showOkVisible("entryOk", summary);
+  renderEntryTable();
+};
+
+/* ---------- DOWNLOADS & REPORTS ---------- */
+async function downloadFile(endpoint, params, filename){
+  hideErr("dlErr");
+  const url = API+"/college-user/"+endpoint+"?"+new URLSearchParams(params);
+  const r = await fetch(url,{headers:authHeaders()});
+  if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+  const ct = (r.headers.get("content-type")||"").toLowerCase();
+  if(ct.indexOf("application/json")!==-1){
+    const d = await r.json().catch(()=>null);
+    throw new Error((d && (d.message||d.error)) || "ডাউনলোড ব্যর্থ (সার্ভার JSON দিয়েছে)");
+  }
+  if(!r.ok) throw new Error("ডাউনলোড ব্যর্থ (HTTP "+r.status+")");
+  const blob = await r.blob();
+  const ext = ct.indexOf("pdf")!==-1 ? "pdf" : (ct.indexOf("sheet")!==-1 || ct.indexOf("excel")!==-1 || ct.indexOf("spreadsheet")!==-1 || ct.indexOf("octet-stream")!==-1 ? "xlsx" : "bin");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename+"."+ext;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+}
+function dlParams(){ Q = readQ(); return {...Q}; }
+function dlName(base){ return base+"-"+Q.college_code+"-"+Q.subject_code+"-"+Q.exam_code; }
+$("dlMarkListBtn").onclick = async ()=>{ try{ await downloadFile("download-pv-mark-list", dlParams(), dlName("pv-mark-list")); }catch(e){ showErr("dlErr", e.message); } };
+$("dlStudentListBtn").onclick = async ()=>{ try{ await downloadFile("download-pv-student-list", dlParams(), dlName("pv-student-list")); }catch(e){ showErr("dlErr", e.message); } };
+$("dlBlankSheetBtn").onclick = async ()=>{ try{ await downloadFile("download-pv-blank-mark-sheet", dlParams(), dlName("pv-blank-mark-sheet")); }catch(e){ showErr("dlErr", e.message); } };
+$("dlAttSheetBtn").onclick = async ()=>{ try{ await downloadFile("download-pv-attendance-sheet", dlParams(), dlName("pv-attendance-sheet")); }catch(e){ showErr("dlErr", e.message); } };
+
+$("paperWiseBtn").onclick = async ()=>{
+  hideErr("dlErr"); $("paperWiseResult").textContent = "";
+  const code = $("paperWiseSelect").value;
+  if(!code){ showErr("dlErr","আগে তালিকা লোড করে পেপার বেছে নিন (অথবা একজন ছাত্র খুঁজুন)"); return; }
+  Q = readQ();
+  try{
+    const q = {...Q, paper_code: code};
+    const r = await fetch(API+"/college-user/subject-paper-wise-candidates?"+new URLSearchParams(q),{headers:authHeaders()});
+    if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+    const d = await r.json();
+    const payload = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : d;
+    const arr = Array.isArray(payload.data) ? payload.data : (Array.isArray(d) ? d : []);
+    $("paperWiseResult").innerHTML = "<b>"+code+"</b> — ছাত্র: "+arr.length+
+      (arr.length ? " ("+arr.slice(0,10).map(x=>x.reg_no||x.name||"").filter(Boolean).join(", ")+(arr.length>10?" …":"")+")" : "");
+  }catch(e){ showErr("dlErr", e.message); }
+};
+
+/* ---------- SP / FF / PRACTICAL (secondary, best-effort) ---------- */
+function miscShow(msg){ const el=$("miscResult"); if(el) el.innerHTML = msg; }
+function miscErr(msg){ showErr("miscErr", msg); }
+async function apiGet(path, params){
+  const r = await fetch(API+"/college-user/"+path+"?"+new URLSearchParams(params),{headers:authHeaders()});
+  if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+  const d = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((d && (d.message||d.error)) || ("HTTP "+r.status));
+  return d;
+}
+async function apiPost(path, body){
+  const r = await fetch(API+"/college-user/"+path,{method:"POST", headers:{...authHeaders(),"Content-Type":"application/json"}, body: JSON.stringify(body)});
+  if(r.status===401){ doLogout(); throw new Error("সেশন শেষ — আবার লগইন করুন"); }
+  const d = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((d && (d.message||d.error)) || ("HTTP "+r.status));
+  return d;
+}
+function miscParams(extra){
+  Q = readQ();
+  return {...Q, ...(extra||{})};
+}
+$("spffListBtn").onclick = async ()=>{
+  hideErr("miscErr"); miscShow("লোড হচ্ছে...");
+  try{
+    const d = await apiGet("sp-ff-std-list", miscParams());
+    const payload = (d.data && typeof d.data==="object" && !Array.isArray(d.data)) ? d.data : d;
+    const arr = Array.isArray(payload.data) ? payload.data : (Array.isArray(d) ? d : []);
+    miscShow("SP/FF ছাত্র: <b>"+arr.length+"</b>"+(arr.length?" ("+arr.slice(0,10).map(x=>x.reg_no||x.name||"").filter(Boolean).join(", ")+(arr.length>10?" …":"")+")":""));
+  }catch(e){ miscShow(""); miscErr(e.message); }
+};
+$("spffFormBtn").onclick = async ()=>{
+  hideErr("miscErr");
+  try{ await downloadFile("download-sp-ff-applicaiton-form", miscParams(), dlName("sp-ff-form")); }
+  catch(e){ miscErr(e.message); }
+};
+$("spffSubmitBtn").onclick = async ()=>{
+  hideErr("miscErr");
+  const reg = $("miscRegNo").value.trim();
+  if(!reg){ miscErr("রেজি নং দিন"); return; }
+  try{
+    const d = await apiPost("submit-sp-ff-applicatoin", miscParams({reg_no: reg}));
+    miscShow("SP/FF আবেদন: <b>"+((d && d.message) || (d && d.status) || "সাড়া পাওয়া গেছে")+"</b>");
+  }catch(e){ miscErr(e.message); }
+};
+$("spffRemoveBtn").onclick = async ()=>{
+  hideErr("miscErr");
+  const reg = $("miscRegNo").value.trim();
+  if(!reg){ miscErr("রেজি নং দিন"); return; }
+  if(!twoStep($("spffRemoveBtn"), "SP/FF আবেদন বাতিল নিশ্চিত?")) return;
+  try{
+    const d = await apiGet("remove-sp-ff-application", miscParams({reg_no: reg}));
+    miscShow("SP/FF বাতিল: <b>"+((d && d.message) || (d && d.status) || "সাড়া পাওয়া গেছে")+"</b>");
+  }catch(e){ miscErr(e.message); }
+};
+$("tcAddBtn").onclick = async ()=>{
+  hideErr("miscErr");
+  const reg = $("miscRegNo").value.trim();
+  if(!reg){ miscErr("রেজি নং দিন"); return; }
+  try{
+    const d = await apiPost("ff/add-std-by-tc", miscParams({reg_no: reg}));
+    miscShow("TC যোগ: <b>"+((d && d.message) || (d && d.status) || "সাড়া পাওয়া গেছে")+"</b>");
+  }catch(e){ miscErr(e.message); }
+};
+$("pracBtn").onclick = async ()=>{
+  hideErr("miscErr");
+  const reg = $("miscRegNo").value.trim();
+  const paper = $("miscPaperCode").value.trim();
+  const mk = $("miscPracMarks").value.trim();
+  if(!reg || !paper || mk===""){ miscErr("রেজি নং, পেপার কোড ও Practical মার্কস — তিনটিই দিন"); return; }
+  try{
+    const d = await apiPost("insert-practical-marks", miscParams({reg_no: reg, paper_code: paper, practical_marks: Number(mk), marks: Number(mk)}));
+    miscShow("Practical মার্কস: <b>"+((d && d.message) || (d && d.status) || "সাড়া পাওয়া গেছে")+"</b>");
+  }catch(e){ miscErr(e.message); }
+};
+
+/* ---------- INIT ---------- */
+try{
+  const saved = localStorage.getItem("nu_ems_token");
+  if(saved){
+    TOKEN=saved; Q = readQ();
+    $("loginCard").style.display="none";
+    $("settingsCard").style.display="block";
+    $("searchCard").style.display="block";
+    $("listCard").style.display="block";
+    $("dlCard").style.display="block";
+    $("miscCard").style.display="block";
+    $("logoutBtnTop").style.display="inline-block";
+    applyAuthUI();
+    updateAcctBar();
+  } else loadCaptcha();
+}catch(e){ loadCaptcha(); }
+</script>
+</body>
+</html>
