@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>মার্ক লিস্ট PDF ডাউনলোড — NU EMS Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mina:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#1f4e5f; --teal-dark:#163a47; --teal-deep:#0f4c5c;
+  --accent:#0e7490; --accent-soft:#e0f2f7;
+  --bg:#eef2f5; --card:#ffffff; --line:#e2e8f0; --line-soft:#eef2f5;
+  --ink:#1e293b; --muted:#64748b; --muted-2:#94a3b8;
+  --green:#16a34a; --green-dark:#15803d; --red:#b3261e; --red-dark:#8f1d17;
+  --amber-bg:#fef3c7; --amber-ink:#92400e;
+  --radius:14px; --shadow:0 1px 3px rgba(15,23,42,.06),0 10px 30px rgba(15,23,42,.05);
+  --topbar-h:60px; --side-w:264px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Mina','Hind Siliguri','Noto Sans Bengali',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+/* ===== Top app bar ===== */
+.topbar{position:sticky;top:0;z-index:40;height:var(--topbar-h);background:linear-gradient(135deg,#163a47,#1f4e5f 55%,#256b7e);color:#fff;display:flex;align-items:center;gap:12px;padding:0 16px;box-shadow:0 2px 10px rgba(15,23,42,.18)}
+.hamburger{display:none;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;width:42px;height:42px;font-size:20px;line-height:1;cursor:pointer;flex:none;align-items:center;justify-content:center}
+.hamburger:hover{background:rgba(255,255,255,.24)}
+.logo{width:42px;height:42px;background:#fff;color:var(--teal);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.brand h1{font-size:16px;line-height:1.25;font-weight:700}
+.brand p{font-size:12px;opacity:.85}
+.spacer{flex:1}
+.acct-chip{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:7px 14px;font-size:12.5px;color:#eaf6f9;white-space:nowrap}
+.acct-chip b{color:#fff}
+.logout{background:#fff;color:var(--teal);border:none;padding:9px 18px;border-radius:999px;font-weight:700;cursor:pointer;font-family:inherit;font-size:14px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.logout:hover{background:#e0f2f7}
+/* ===== Sidebar / drawer ===== */
+#sidebar{position:fixed;top:var(--topbar-h);left:0;bottom:0;width:var(--side-w);background:#fff;border-right:1px solid var(--line);z-index:60;display:flex;flex-direction:column;box-shadow:2px 0 16px rgba(15,23,42,.06)}
+body.logged-out #sidebar{display:none}
+.side-head{position:relative;padding:18px 18px 12px;border-bottom:1px solid var(--line-soft)}
+.side-title{font-size:15px;font-weight:700;color:var(--teal-deep)}
+.side-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.side-close{display:none;position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#f8fafc;color:var(--muted);font-size:15px;cursor:pointer}
+.side-info{margin:14px 14px 6px;background:#f0f9ff;border:1px solid #dbeafe;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.9}
+.si-title{font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
+.si-row{display:flex;justify-content:space-between;gap:10px}
+.si-row span:first-child{color:var(--muted)}
+.si-row b{color:var(--teal-deep)}
+.side-nav{display:flex;flex-direction:column;gap:4px;padding:10px 12px;overflow-y:auto}
+.side-nav a{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:10px;color:#334155;text-decoration:none;font-size:14.5px;cursor:pointer}
+.side-nav a .ic{font-size:17px;width:24px;text-align:center;flex:none}
+.side-nav a:hover{background:#f1f5f9;color:var(--teal-deep)}
+.side-nav a.active{background:var(--accent-soft);color:var(--teal-deep);font-weight:700}
+.side-nav a.danger{color:var(--red)}
+.side-nav a.danger:hover{background:#fef2f2}
+.side-foot{margin-top:auto;padding:14px 16px;border-top:1px solid var(--line-soft);font-size:12px;color:var(--muted-2);line-height:1.6}
+#drawerOverlay{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .25s ease}
+#drawerOverlay.show{opacity:1;pointer-events:auto}
+/* ===== Layout ===== */
+.layout{margin-left:var(--side-w);min-height:calc(100vh - var(--topbar-h));display:flex;flex-direction:column}
+body.logged-out .layout{margin-left:0;justify-content:center}
+.wrap{max-width:1100px;width:100%;margin:0 auto;padding:20px 18px 8px;flex:1}
+body.logged-out .wrap{display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.logged-out .warn{display:none}
+#loginCard{width:100%;max-width:520px}
+body.logged-out #loginCard{box-shadow:0 14px 44px rgba(15,23,42,.16)}
+/* ===== Cards & forms ===== */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:18px;scroll-margin-top:76px}
+.card h2{font-size:16.5px;margin-bottom:14px;color:var(--teal-deep);padding-bottom:10px;border-bottom:1px solid var(--line-soft);display:flex;align-items:center;gap:8px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px;color:#475569}
+input,select{width:100%;padding:11px 13px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(14,116,144,.15)}
+input.mark-inc,input.mark-att{width:74px;text-align:center;font-weight:700;font-size:15px;padding:8px 4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+.btn{display:inline-block;background:var(--teal);color:#fff;border:none;padding:11px 24px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:14px;box-shadow:0 2px 8px rgba(31,78,95,.18);transition:background .15s ease,transform .1s ease}
+.btn:hover{background:var(--teal-dark);transform:translateY(-1px)} .btn:disabled{opacity:.5;cursor:wait;transform:none}
+.btn.green{background:var(--green)} .btn.green:hover{background:var(--green-dark)}
+.btn.red{background:var(--red)} .btn.red:hover{background:var(--red-dark)}
+.btn.gray{background:#64748b} .btn.small{padding:7px 13px;font-size:13px;margin-top:0}
+.captcha-box{display:flex;gap:10px;align-items:center;margin-top:6px}
+.captcha-box img{height:52px;border:1px solid #cbd5e1;border-radius:10px;background:#fff}
+.captcha-box button{background:#e2e8f0;border:none;border-radius:10px;padding:10px 14px;cursor:pointer;font-size:16px}
+.err{background:#fee2e2;color:#b91c1c;padding:11px 14px;border-radius:10px;font-size:14px;margin-top:12px;display:none;border-left:4px solid #dc2626}
+.okmsg{background:#dcfce7;color:#166534;padding:11px 14px;border-radius:10px;font-size:14px;margin-top:12px;display:none;border-left:4px solid var(--green)}
+.warn{background:var(--amber-bg);color:var(--amber-ink);padding:11px 14px;border-radius:10px;font-size:14px;margin-top:0;margin-bottom:18px;border-left:4px solid #d97706}
+.submitted-banner{background:#dcfce7;color:#166534;padding:12px 14px;border-radius:10px;font-size:15px;font-weight:700;margin:12px 0;border-left:4px solid var(--green)}
+.na-row{background:#f1f5f9 !important}
+.na-row td{color:var(--muted)}
+.na-row td.na-cell{text-align:center;font-weight:600}
+.details{border:1px solid #dbe3e8;border-radius:12px;padding:12px 16px;margin:12px 0;font-size:14px;line-height:1.9;background:#f8fafc}
+.details b{color:var(--teal)}
+.details span{display:inline-block;margin-right:18px}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
+th,td{border:1px solid #dbe3e8;padding:9px 10px;text-align:left}
+thead th{background:var(--teal);color:#fff;font-weight:600}
+.portal-table thead th{background:var(--accent)}
+.portal-table tbody tr:nth-child(even){background:#f0f9ff}
+tbody tr:hover{background:#f8fafc}
+.portal-table tbody tr:hover{background:#e0f2f7}
+tr.submitted{opacity:.6}
+.badge{display:inline-block;background:var(--teal);color:#fff;font-size:13px;font-weight:700;padding:5px 14px;border-radius:999px;margin:4px 6px 4px 0}
+.badge.green{background:var(--green)} .badge.gray{background:#64748b}
+.status-ok{color:var(--green);font-weight:700} .status-fail{color:#dc2626;font-weight:700} .status-skip{color:var(--muted)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.progress{height:8px;background:#e2e8f0;border-radius:6px;overflow:hidden;margin-top:10px;display:none}
+.progress div{height:100%;background:var(--teal);width:0%;transition:width .2s}
+.foot{text-align:center;color:var(--muted-2);font-size:12px;padding:20px}
+.center{text-align:center}
+/* ===== Mobile: side drawer ===== */
+@media(max-width:900px){
+  .hamburger{display:inline-flex}
+  .layout{margin-left:0}
+  #sidebar{top:0;transform:translateX(-105%);transition:transform .28s ease;box-shadow:8px 0 30px rgba(15,23,42,.25)}
+  #sidebar.open{transform:none}
+  .side-close{display:block}
+  .acct-chip{display:none !important}
+  .brand h1{font-size:14px}
+  .brand p{font-size:11px}
+  .logout{padding:8px 14px;font-size:13px}
+}
+@media(min-width:901px){
+  body.logged-in .foot{margin-left:var(--side-w)}
+}
+/* --- page-specific tweaks (marks-download.html only) --- */
+a.logout{text-decoration:none;display:inline-flex;align-items:center}
+.wrap{min-height:calc(100vh - 140px)}
+.mono{font-family:ui-monospace,Consolas,monospace;font-size:13px;word-break:break-all}
+.quick-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.hint{font-size:13px;color:#64748b;margin-top:10px}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo">NU</div>
+  <div class="brand"><h1>জাতীয় বিশ্ববিদ্যালয় পরীক্ষা পরিচালনা ব্যবস্থা</h1><p>Incourse Marks Entry — College User Panel</p></div>
+  <div class="spacer"></div>
+  <a class="logout" href="index.html">← পোর্টালে ফিরুন</a>
+</header>
+<main class="wrap">
+  <div class="card">
+    <h2>📥 ইনকোর্স মার্ক লিস্ট PDF ডাউনলোড</h2>
+    <div class="warn">ℹ️ এই পেজটি <b>শুধু ডাউনলোডের</b> জন্য — এখান থেকে কোনো মার্কস সাবমিট / বাতিল করা হয় না।</div>
+    <div class="okmsg" id="tokenOk"></div>
+    <div class="warn" id="tokenWarn" style="display:none">⚠️ <b>লগইন করা হয়নি।</b> প্রথমে <a href="index.html">পোর্টালে (index.html)</a> গিয়ে কলেজ ইউজার লগইন করুন — তারপর এই পেজে ফিরে আসুন। এই পেজটি পোর্টালের একই সাইট থেকে খুললে লগইন টোকেন কাজ করবে।</div>
+    <div class="row">
+      <div><label>পার্ট (Part)</label>
+        <select id="partSelect">
+          <option value="2201" selected>Part 1 — Honours 1st Year</option>
+          <option value="2202">Part 2 — Honours 2nd Year</option>
+          <option value="2203">Part 3 — Honours 3rd Year</option>
+          <option value="2204">Part 4 — Honours 4th Year</option>
+        </select>
+      </div>
+      <div><label>পরীক্ষার বছর</label>
+        <select id="examYear">
+          <option value="2022" selected>2022</option>
+          <option value="2023">2023</option>
+          <option value="2024">2024</option>
+          <option value="2025">2025</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div><label>কলেজ কোড</label><input id="collegeCode" value="5101" inputmode="numeric"></div>
+      <div><label>বিভাগ / সাবজেক্ট</label><input id="subjectName" value="Physics"></div>
+    </div>
+    <div class="row">
+      <div><label>সাবজেক্ট কোড</label><input id="subjectCode" value="27" inputmode="numeric"></div>
+      <div><label>সাবজেক্ট বেছে নিন (কোড বসবে)</label><select id="subjectPick"></select></div>
+    </div>
+    <div class="row">
+      <div><label>ডিগ্রি কোড</label><input id="degreeCode" value="2" inputmode="numeric"></div>
+      <div><label>ডিগ্রি গ্রুপ কোড</label><input id="degreeGroupCode" value="27" inputmode="numeric"></div>
+    </div>
+    <p class="hint">ডিগ্রি গ্রুপ কোড সাধারণত সাবজেক্ট কোডের সমান হয়। সাবজেক্ট বদলালে ডিগ্রি গ্রুপ কোড নিজে থেকেই বদলে যাবে — দরকার হলে হাতে ঠিক করে নিন।</p>
+    <div class="toolbar">
+      <button class="btn green" id="dlBtn">📥 মার্ক লিস্ট PDF ডাউনলোড করুন</button>
+    </div>
+    <div class="quick-row">
+      <span style="font-size:13px;color:#64748b">দ্রুত:</span>
+      <button class="btn small" type="button" data-part="2201" data-year="2022">Part 1 — 2022</button>
+      <button class="btn small" type="button" data-part="2202" data-year="2023">Part 2 — 2023</button>
+      <button class="btn small" type="button" data-part="2203" data-year="2024">Part 3 — 2024</button>
+    </div>
+    <div class="err" id="dlErr"></div>
+    <div class="okmsg" id="dlOk"></div>
+    <div class="details" id="reqPreview" style="margin-top:14px"></div>
+  </div>
+</main>
+<div class="foot">NU EMS Incourse Marks Entry • Data: NU EMS API (ems-api.nu.ac.bd)</div>
+<script>
+const API = "https://ems-api.nu.ac.bd/api";
+let TOKEN = null;
+try { TOKEN = localStorage.getItem("nu_ems_token"); } catch (e) { TOKEN = null; }
+
+const $ = id => document.getElementById(id);
+function showErr(id,msg){const e=$(id); if(e){e.textContent=msg; e.style.display='block';}}
+function hideErr(id){const e=$(id); if(e){e.style.display='none';}}
+function showOk(id,msg){const e=$(id); if(e){e.textContent=msg; e.style.display='block';}}
+function hideOk(id){const e=$(id); if(e){e.style.display='none';}}
+function authHeaders(){ return {"Authorization":"Bearer "+TOKEN,"Accept":"application/json"}; }
+
+// NU Honours subject codes. The portal stores the subject as a numeric code
+// and index.html has no name->code map, so the verified NU list is used here
+// (Physics = 27). The code field stays editable — change it if needed.
+const SUBJECTS = [
+  ["Bengali","10"],["English","11"],["Sanskrit","13"],["History","15"],
+  ["Islamic History & Culture","16"],["Philosophy","17"],["Islamic Studies","18"],
+  ["Political Science","19"],["Sociology","20"],["Social Work","21"],
+  ["Economics","22"],["Marketing","23"],["Finance & Banking","24"],
+  ["Accounting","25"],["Management","26"],["Physics","27"],["Chemistry","28"],
+  ["Botany","30"],["Zoology","31"],["Soil Science","33"],["Statistics","36"],["Mathematics","37"]
+];
+(function fillSubjectPick(){
+  const sel = $("subjectPick");
+  SUBJECTS.forEach(function(s){
+    const o = document.createElement("option");
+    o.value = s[1]; o.textContent = s[0] + " (" + s[1] + ")";
+    if (s[0] === "Physics") o.selected = true;
+    sel.appendChild(o);
+  });
+})();
+$("subjectPick").onchange = function(){
+  const code = $("subjectPick").value;
+  const found = SUBJECTS.find(function(s){ return s[1] === code; });
+  if (found) $("subjectName").value = found[0];
+  $("subjectCode").value = code;
+  $("degreeGroupCode").value = code; // portal pattern: degree group code = subject code
+  updatePreview();
+};
+
+function readQ(){
+  return {
+    exam_code: $("partSelect").value.trim(),
+    exam_year: $("examYear").value.trim(),
+    college_code: $("collegeCode").value.trim(),
+    degree_code: $("degreeCode").value.trim(),
+    degree_group_code: $("degreeGroupCode").value.trim(),
+    subject_code: $("subjectCode").value.trim()
+  };
+}
+function dlName(){
+  const q = readQ();
+  return "pv-mark-list-" + q.college_code + "-" + q.subject_code + "-" + q.exam_code + "-" + q.exam_year;
+}
+function updatePreview(){
+  const q = readQ();
+  const url = API + "/college-user/download-pv-mark-list?" + new URLSearchParams(q).toString();
+  $("reqPreview").innerHTML = "<b>যে রিকোয়েস্ট যাবে:</b><br><span class=\"mono\">GET " + url + "</span><br>" +
+    "<span>ফাইল: <b>" + dlName() + ".pdf</b></span>";
+}
+
+// Download-only: same helper as the portal (GET download-pv-mark-list).
+// No submit / cancel / marks-entry endpoint is called from this page.
+async function downloadFile(endpoint, params, filename){
+  hideErr("dlErr");
+  const url = API + "/college-user/" + endpoint + "?" + new URLSearchParams(params);
+  const r = await fetch(url, {headers: authHeaders()});
+  if (r.status === 401) { throw new Error("সেশন শেষ — পোর্টালে (index.html) গিয়ে আবার লগইন করুন"); }
+  const ct = (r.headers.get("content-type") || "").toLowerCase();
+  if (ct.indexOf("application/json") !== -1) {
+    const d = await r.json().catch(function(){ return null; });
+    throw new Error((d && (d.message || d.error)) || "ডাউনলোড ব্যর্থ (সার্ভার JSON দিয়েছে)");
+  }
+  if (!r.ok) throw new Error("ডাউনলোড ব্যর্থ (HTTP " + r.status + ")");
+  const blob = await r.blob();
+  const ext = ct.indexOf("pdf") !== -1 ? "pdf" : (ct.indexOf("sheet") !== -1 || ct.indexOf("excel") !== -1 || ct.indexOf("spreadsheet") !== -1 || ct.indexOf("octet-stream") !== -1 ? "xlsx" : "bin");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename + "." + ext;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
+}
+
+async function doDownload(){
+  hideErr("dlErr"); hideOk("dlOk");
+  if (!TOKEN) { showErr("dlErr", "লগইন করা হয়নি — প্রথমে পোর্টালে (index.html) গিয়ে লগইন করুন।"); return; }
+  const q = readQ();
+  const keys = ["exam_code","exam_year","college_code","degree_code","degree_group_code","subject_code"];
+  for (const k of keys) {
+    if (!q[k]) { showErr("dlErr", "সব ঘর পূরণ করুন (" + k + " খালি)।"); return; }
+  }
+  const btn = $("dlBtn");
+  btn.disabled = true; btn.textContent = "ডাউনলোড হচ্ছে...";
+  try {
+    await downloadFile("download-pv-mark-list", q, dlName());
+    showOk("dlOk", "ডাউনলোড শুরু হয়েছে — " + dlName() + ".pdf");
+  } catch (e) { showErr("dlErr", e.message); }
+  btn.disabled = false; btn.textContent = "📥 মার্ক লিস্ট PDF ডাউনলোড করুন";
+}
+$("dlBtn").onclick = doDownload;
+document.querySelectorAll(".quick-row button[data-part]").forEach(function(b){
+  b.onclick = function(){
+    $("partSelect").value = b.dataset.part;
+    $("examYear").value = b.dataset.year;
+    updatePreview();
+    doDownload();
+  };
+});
+["partSelect","examYear","collegeCode","subjectName","subjectCode","degreeCode","degreeGroupCode"].forEach(function(id){
+  $(id).addEventListener("change", updatePreview);
+  $(id).addEventListener("input", updatePreview);
+});
+
+(function initTokenUI(){
+  if (TOKEN) {
+    showOk("tokenOk", "✅ লগইন করা আছে — পোর্টালের টোকেন পাওয়া গেছে।");
+  } else {
+    $("tokenWarn").style.display = "block";
+    $("dlBtn").disabled = true;
+    document.querySelectorAll(".quick-row button[data-part]").forEach(function(b){ b.disabled = true; });
+  }
+})();
+updatePreview();
+</script>
+</body>
+</html>
